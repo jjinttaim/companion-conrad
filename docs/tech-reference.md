@@ -1,424 +1,471 @@
-# CompAnIon 기술 기준 문서
+# CompAnIon technical reference
 
-Dec 7, 2026 @심재민
+Dec 7, 2026, Jaemin Shim
 
-## 읽는 법
+> English translation of the planning document snapshot (2026-12-09 KST). The live original is in Korean. The diagrams were redrawn in English as Mermaid charts. Note that the code written on 12/8 differs from this document in two places (Home Assistant through a REST allowlist instead of the MCP server, and the number auditor in numpy instead of PyTorch); see the code folder README.
 
-이 문서는 CompAnIon 시제품의 기술 기준이에요. 계획 문서, Brief 초안, 제작 계획과 내용이 다르면 기술 사항은 이 문서를 따르고, 바뀐 점은 맨 아래 변경 기록에 남겨요.
+## How to read this
 
-모든 항목에 상태를 붙였어요.
+This document is the technical reference for the CompAnIon prototype. Where the plan, the Brief draft, or the build plan differ from it on technical matters, follow this document, and record changes in the change log at the bottom.
 
-| 상태        | 뜻                                                    | 예시                                              |
-|-------------|-------------------------------------------------------|---------------------------------------------------|
-| **확정**    | 팀이 결정했고 설계나 코드에 들어간 것                 | 삼권분립 구조, Pi와 판사 칩은 USB 시리얼로만 연결 |
-| **시험 중** | 결정은 했지만 실제 기기에서 아직 확인하지 못한 것     | ESP32 전파 측정, Pi 5에서 소형 LLM 속도           |
-| **제안**    | Claude가 제안했고 팀이 아직 받아들일지 정하지 않은 것 | 카메라 침묵 규칙, 감사 입력 12개 목록             |
-| **미정**    | 아직 고르지 않은 것                                   | 숫자 감사관 최종 이름, 행정 AI 모델               |
-| **로드맵**  | 시제품 다음 단계로 미룬 것                            | 감사 LLM 미세조정(LoRA), 5GHz 측정                |
+Every item has a status.
 
-코드는 모두 Claude가 썼고 실제 보드에서는 아직 돌려 보지 않았어요. 실험 숫자는 아직 하나도 없고, 3주차(12/27) 실험 뒤에 채워요.
+| Status | Meaning | Example |
+|---|---|---|
+| **Decided** | Decided by the team and included in the design or code | Separation-of-powers structure, Pi and judge chip connected only by USB serial |
+| **Testing** | Decided, but not yet confirmed on real hardware | ESP32 radio measurement, small LLM speed on the Pi 5 |
+| **Proposed** | Proposed by Claude, not yet accepted or rejected by the team | Camera silence rule, list of 12 audit inputs |
+| **Open** | Not chosen yet | Final name of the number auditor, executive AI model |
+| **Roadmap** | Pushed to the stage after the prototype | Audit LLM fine-tuning (LoRA), 5 GHz measurement |
 
-## 한눈에 보기
+All code was written by Claude and has not yet been run on real boards. There are no experiment numbers yet; they are filled in after the week 3 (12/27) experiment.
 
-CompAnIon은 집 안 IoT를 전부 관리하는 메인 브레인이에요. 삼권분립 구조라서 브레인이 뚫려도 집은 뚫리지 않아요. 브레인이 속아 카메라 영상을 내보내려 해도, AI가 아닌 잠긴 칩이 전파를 직접 재서 전원을 끊어요.
+## At a glance
 
-- **문제:** 집 안 카메라와 IoT 기기는 쉬운 비밀번호로 뚫리고, 주인은 모르는 경우가 많아요. 2025년 11월 국내 IP 카메라 12만여 대 해킹 사건, 2026년 11월 KISA 모의해킹에서 10개 제품 모두 취약했던 결과가 근거예요.
+CompAnIon is a central brain that manages every IoT device in the home. Because of its separation-of-powers structure, the home stays safe even if the brain is broken into. Even if the brain is tricked into sending camera video out, a locked chip, not an AI, measures the radio traffic directly and cuts the power.
 
-- **해법:** 권력을 셋으로 나눈 "삼권분립 AI"예요. 행정(메인 브레인)이 Home Assistant로 집 안 기기를 등록하고 켜고 끄고 점검하고, 감사(글자를 못 읽는 숫자 감사관)가 이상을 잡아내고, 사법(잠긴 판사 칩과 사람의 버튼)이 최종 결정을 내려요.
+- **Problem:** cameras and IoT devices in the home are broken into through easy passwords, and the owners often do not know. The evidence is the hacking of about 120,000 IP cameras in Korea in November 2025, and the November 2026 KISA penetration test in which all 10 products were vulnerable.
 
-- **핵심 기술 주장:** "판사는 AI가 주는 정보를 믿지 않고 공중의 전파를 직접 잰다." 판사 칩(ESP32-S3)이 카메라의 와이파이 송신량을 엿들어 재고, 승인 없는 대량 송신이면 Pi가 장악됐더라도 릴레이로 카메라 전원을 끊어요. 우리가 찾아본 범위에서는 이 구조의 선례가 없어요(to our knowledge). 같은 방식은 어떤 저전압 IoT 기기에도 적용되고, 시제품에서는 카메라로 검증해요. 기기 관리 기능 자체는 Home Assistant 같은 선례가 많아서 독창성 주장에 넣지 않아요.
+- **Solution:** a "separation-of-powers AI" that splits power into three. The executive (central brain) registers, switches, and checks the home's devices through Home Assistant, the audit (a number auditor that cannot read text) catches anomalies, and the judiciary (a locked judge chip and a person's button) makes the final decision.
 
-설계 원칙은 세 가지예요.
+- **Core technical claim:** "The judge does not trust information from the AI and measures the radio waves in the air directly." The judge chip (ESP32-S3) listens to and measures the camera's Wi-Fi transmit rate, and on an unapproved bulk transmission it cuts the camera's power with a relay even if the Pi has been taken over. Within what we searched, this structure has no precedent (to our knowledge). The same method applies to any low-voltage IoT device, and the prototype verifies it with cameras. Device management itself has many precedents such as Home Assistant, so it is not part of the originality claim.
 
-1.  **보는 정보 나누기:** 감사자는 글자를 아예 못 읽어서, 글자로 숨긴 명령(프롬프트 인젝션)이 닿지 않아요.
+There are three design principles.
 
-2.  **판사는 Pi를 믿지 않음:** 판사 칩은 USB 선 하나로만 Pi와 이어지고, 차단 판단은 칩 안의 고정 규칙과 직접 잰 전파로 내려요.
+1.  **Split what each part sees:** the auditor cannot read text at all, so commands hidden in text (prompt injection) cannot reach it.
 
-3.  **위험한 쪽은 사람만:** Pi는 "끊어 줘"와 "승인 요청"만 보낼 수 있어요. 승인과 복구는 물리 버튼으로만 돼요.
+2.  **The judge does not trust the Pi:** the judge chip connects to the Pi only through one USB cable, and its cut decision is made by fixed rules inside the chip and by radio traffic it measures itself.
 
-## 전체 구조
+3.  **Only a person can move toward danger:** the Pi can only send "please cut" and "approval request". Approval and restore happen only with the physical button.
 
-CompAnIon은 Pi 5 한 대에 행정과 감사를 두고, 별도 박스의 판사 칩이 마지막 결정을 내리는 삼권분립 구조예요. 판사 칩은 USB 선 하나로만 Pi와 이어지고, 기기가 공중으로 내보내는 전파를 직접 재요. **확정**
+## Overall structure
 
-<img src="media/tech-reference/media/image1.png" style="width:6in;height:4.00893in" alt="CompAnIon 구성도: 행정, 감사, 사법" />
+CompAnIon is a separation-of-powers structure with the executive and audit on one Pi 5, and a judge chip in a separate box making the final decision. The judge chip connects to the Pi only through one USB cable, and directly measures the radio traffic devices send into the air. **Decided**
 
-CompAnIon 구성도: 행정, 감사, 사법
+```mermaid
+flowchart LR
+  CL["Cloud LLM<br/>(executive AI, audit B)"]
+  subgraph PI["Raspberry Pi 5 (main unit)"]
+    EX["Executive: central brain<br/>Home Assistant: register, control, routines<br/>Executive AI: conversation, checks, character"]
+    AU["Audit<br/>Number auditor: always on<br/>LLM audit: numbers only as input<br/>cannot see message text"]
+    HS["IoT network hotspot<br/>2.4 GHz, fixed channel"]
+  end
+  subgraph JB["Judiciary: judge box"]
+    JC["Judge chip<br/>ESP32-S3, locked firmware<br/>measures transmit rate from radio<br/>cuts by fixed rules"]
+    BT["Approval button<br/>only a person approves and restores"]
+    AT["ATECC608 signing key"]
+    RL["4-channel relay"]
+  end
+  subgraph DEV["Devices managed and guarded"]
+    C1["IP camera 1<br/>source of experiment numbers"]
+    C2["IP camera 2<br/>source of experiment numbers"]
+    FK["Fake infected device<br/>demo scene only"]
+    MORE["More low-voltage devices<br/>add one line to the list"]
+  end
+  CL <--> EX
+  HS --> AU
+  EX <-- "USB" --> JC
+  C1 -. "radio" .-> JC
+  RL -- "power" --> DEV
+  DEV <-. "device Wi-Fi traffic (encrypted)" .-> HS
+```
 
-Pi 안의 행정과 감사는 판사 칩에 "끊어 줘"와 "승인 요청"만 보낼 수 있어요. 판사 칩은 기기 전파를 직접 재서 릴레이로 전원을 끊고, 승인과 복구는 버튼으로만 돼요. 점선 상자는 바깥 서비스나 나중에 더할 기기예요.
+*Even if the central brain is broken into, the judge chip measures the radio traffic directly.*
 
-| 권력 | 담당                                                                           | 하드웨어                              | 보는 정보                           | 할 수 있는 일                                          |
-|------|--------------------------------------------------------------------------------|---------------------------------------|-------------------------------------|--------------------------------------------------------|
-| 행정 | 메인 브레인: 행정 AI(클라우드 LLM) + Home Assistant                            | Raspberry Pi 5                        | 사용자 말, 앱, 메신저, 기기 상태    | 기기 등록과 제어, 루틴, 점검, 판사 칩에 CUT과 REQ 요청 |
-| 감사 | 숫자 감사관(항상 켜짐), LLM 감사 A(기기 안), LLM 감사 B(클라우드, 이상할 때만) | Pi 5의 별도 프로세스, 읽기 전용       | 숫자로 된 통신 통계, 미리 정한 항목 | 이의 제기와 경보 (CUT, REQ로 전달)                     |
-| 사법 | 고정 규칙 + 사람                                                               | ESP32-S3, ATECC608, 릴레이, 승인 버튼 | 공중의 전파(직접 측정), Pi의 요청   | 전원 차단, 승인, 복구                                  |
+The executive and audit inside the Pi can only send "please cut" and "approval request" to the judge chip. The judge chip measures device radio traffic directly and cuts power with the relay, and approval and restore happen only with the button. In the original diagram, dashed boxes are outside services or devices to be added later.
 
-같은 Pi 안에서 프로세스만 나누면 Pi가 장악될 때 감사도 같이 무너져요. 그래서 판사는 Pi가 주는 숫자 대신 전파를 직접 재고, 이것이 이 구조의 가장 독특한 부분이에요.
+| Power | Who | Hardware | What it sees | What it can do |
+|---|---|---|---|---|
+| Executive | Central brain: executive AI (cloud LLM) + Home Assistant | Raspberry Pi 5 | User's words, app, messenger, device status | Register and control devices, routines, checks, send CUT and REQ requests to the judge chip |
+| Audit | Number auditor (always on), LLM audit A (on the device), LLM audit B (cloud, only when something looks wrong) | Separate processes on the Pi 5, read only | Numeric traffic statistics, predefined fields | Objections and alarms (passed on as CUT, REQ) |
+| Judiciary | Fixed rules + a person | ESP32-S3, ATECC608, relay, approval button | Radio waves in the air (measured directly), requests from the Pi | Cut power, approve, restore |
 
-## 하드웨어 구성
+If processes are only separated inside the same Pi, the audit falls along with the Pi when it is taken over. So the judge measures the radio traffic directly instead of using numbers from the Pi, and this is the most unusual part of the structure.
 
-시제품은 칩 3종(Raspberry Pi 5, ESP32-S3, ATECC608)과 팀 소유 카메라 2대, 메인 브레인이 관리할 시판 플러그 1개와 전구 2개로 이뤄지고, 구매 리스트 기준 부품 합계는 ₩690,590이에요(2026-12-07 가격, 배송비 제외).
+## Hardware
 
-| 부품                             | 고른 제품                                    | 하는 일                                                                                                                                                                                        | 권력       | 상태                                                      |
-|----------------------------------|----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|-----------------------------------------------------------|
-| Raspberry Pi 5 8GB               | 정품 + 27W 전원 + 액티브 쿨러 + microSD 64GB | 메인 브레인(Home Assistant + 행정 AI), 숫자 감사관, LLM 감사 실행. IoT 전용 와이파이 망(핫스팟)도 만듦                                                                                         | 행정, 감사 | **확정**                                                  |
-| ESP32-S3 보드 ×4                 | VND034 (정품 DevKitC 품절로 대체)            | 판사 칩 데모용, 잠금 연습용, 예비, 그리고 가짜 감염 IoT 기기 1개                                                                                                                               | 사법       | **확정**, 핀 번호는 받은 뒤 확인                          |
-| ATECC608 보안칩                  | Adafruit 4314 (I2C, 3.3V)                    | 꺼낼 수 없는 서명 키 보관                                                                                                                                                                      | 사법       | 구매 **확정**, 쓰임새는 **제안** (아래 판사 칩 보안 참고) |
-| 릴레이 모듈                      | 4채널 5V (SZH-RLBG-012)                      | 기기별 저전압 DC 전원 차단, 최대 4대                                                                                                                                                           | 사법       | **확정**, 3.3V 구동은 **시험 중**                         |
-| LED 아케이드 버튼 60mm ×2        | SZH-LC043                                    | 사람의 승인과 복구. 1개는 예비                                                                                                                                                                 | 사법       | **확정**, 색은 **미정**                                   |
-| IP 카메라 ×2                     | TP-Link Tapo C200 (2.4GHz)                   | 보호 대상이자 공격 대상, 평소 통신 수집. 실험 수치의 유일한 출처                                                                                                                               | 보호 대상  | **시험 중** (아래 미정 사항 참고)                         |
-| 가짜 감염 IoT 기기 ×1            | ESP32 보드 1개 + USB 5V 전원                 | 버튼으로 이상 전송을 일으키는 두 번째 데모 기기                                                                                                                                                | 보호 대상  | **확정**, 보드는 위 ESP32-S3 4개 중 1개                   |
-| 스마트 플러그 ×1, 스마트 전구 ×2 | TP-Link Tapo P100, Tapo L530E (2개 묶음)     | 메인 브레인이 켜고 끄는 일상 기기(영상 첫 장면). Home Assistant의 TP-Link 통합으로 집 안에서 직접 제어하고, 처음 연결할 때 Tapo 계정 인증이 필요해요. 220V 기기라 판사 칩은 측정과 알림만 해요 | 관리 대상  | **제안** (제작 계획 구매 리스트에 추가됨)                 |
-| 5인치 HDMI 화면                  | 5inch HDMI LCD                               | 캐릭터 얼굴, 상태 화면, 홀로그램 광원                                                                                                                                                          | 행정       | **확정**, 해상도는 800×480 가정                           |
-| USB 스피커                       | Adafruit 3369                                | 캐릭터 음성                                                                                                                                                                                    | 행정       | **확정**                                                  |
-| 하프미러 아크릴                  | 시험용 1장                                   | 페퍼스 고스트 홀로그램                                                                                                                                                                         | 외관       | **시험 중** (각도)                                        |
-| USB 마이크                       | 미정                                         | 음성 대화                                                                                                                                                                                      | 행정       | **미정** (데모에서 쓸 때만)                               |
+The prototype consists of 3 kinds of chips (Raspberry Pi 5, ESP32-S3, ATECC608), 2 team-owned cameras, and 1 commercial plug and 2 bulbs for the central brain to manage. Per the purchase list, the parts total ₩690,590 (prices as of 2026-12-07, shipping excluded).
 
-연결은 이렇게 해요.
+| Part | Chosen product | What it does | Power | Status |
+|---|---|---|---|---|
+| Raspberry Pi 5 8GB | Official + 27W power supply + Active Cooler + 64GB microSD | Runs the central brain (Home Assistant + executive AI), number auditor, LLM audit. Also hosts the dedicated IoT Wi-Fi network (hotspot) | Executive, audit | **Decided** |
+| ESP32-S3 board ×4 | VND034 (substitute because the official DevKitC is sold out) | Judge chip for the demo, locking practice, spare, and 1 fake infected IoT device | Judiciary | **Decided**, pin numbers to be checked on arrival |
+| ATECC608 secure chip | Adafruit 4314 (I2C, 3.3V) | Holds a signing key that cannot be extracted | Judiciary | Purchase **decided**, use **proposed** (see judge chip security below) |
+| Relay module | 4-channel 5V (SZH-RLBG-012) | Cuts low-voltage DC power per device, up to 4 devices | Judiciary | **Decided**, 3.3V drive **testing** |
+| 60mm LED arcade button ×2 | SZH-LC043 | A person's approval and restore. 1 spare | Judiciary | **Decided**, color **open** |
+| IP camera ×2 | TP-Link Tapo C200 (2.4 GHz) | The thing protected and attacked, normal traffic collection. The only source of experiment numbers | Protected | **Testing** (see open items below) |
+| Fake infected IoT device ×1 | 1 ESP32 board + USB 5V power | Second demo device that starts abnormal transmission at the press of a button | Protected | **Decided**, the board is one of the 4 ESP32-S3s above |
+| Smart plug ×1, smart bulb ×2 | TP-Link Tapo P100, Tapo L530E (2-pack) | Everyday devices the central brain switches on and off (the first video scene). Controlled locally through Home Assistant's TP-Link integration, with Tapo account authentication needed at first connection. They are 220V devices, so the judge chip only measures and alerts | Managed | **Proposed** (added to the build plan purchase list) |
+| 5-inch HDMI screen | 5inch HDMI LCD | Character face, status screen, hologram light source | Executive | **Decided**, resolution assumed 800×480 |
+| USB speaker | Adafruit 3369 | Character voice | Executive | **Decided** |
+| Half-mirror acrylic | 1 sheet for testing | Pepper's ghost hologram | Exterior | **Testing** (angle) |
+| USB microphone | Open | Voice conversation | Executive | **Open** (only if used in the demo) |
 
-- **Pi와 판사 칩:** USB 선 하나(USB CDC 시리얼, 115200bps)로만 이어요. 판사 칩은 와이파이에 접속하지 않아요. 엿듣기 채널을 고정해야 하고, 공격 경로를 하나 줄이기 위해서예요. **확정**
+Connections are as follows.
 
-- **판사 칩 핀:** 릴레이 IN은 GPIO 5, 승인 버튼은 GPIO 0(보드 BOOT 버튼과 같은 핀, 반대쪽은 GND), 버튼 LED는 330Ω 저항을 거쳐 GPIO 2, ATECC608은 I2C예요. 펌웨어 v0.1 기준이고, VND034 보드를 받으면 핀을 다시 확인해요. **시험 중**
+- **Pi and judge chip:** connected only by one USB cable (USB CDC serial, 115200 bps). The judge chip does not join Wi-Fi. Its listening channel has to stay fixed, and it removes one attack path. **Decided**
 
-- **카메라 전원:** 카메라 어댑터의 저전압 쪽(5V USB 또는 12V DC)의 + 선을 릴레이 COM과 NO 사이에 넣어요. NO에 연결하면 판사 칩이 꺼질 때 카메라도 꺼져서, 판사 없이는 카메라가 켜지지 않는 안전한 쪽이 돼요. 220V 쪽은 절대 만지지 않아요. **확정**
+- **Judge chip pins:** relay IN on GPIO 5, approval button on GPIO 0 (the same pin as the board's BOOT button, other side to GND), button LED on GPIO 2 through a 330 Ω resistor, ATECC608 on I2C. Based on firmware v0.1; pins are checked again when the VND034 boards arrive. **Testing**
 
-- **네트워크:** Pi 5 내장 와이파이로 2.4GHz IoT 전용 망을 만들고 채널을 숫자로 고정해요(20MHz 폭). 인터넷은 유선으로 받아요. 별도 USB 와이파이 어댑터는 생략해요. **확정** (단, 아래 한계와 위험의 "채널 바꾸기 공격" 참고)
+- **Camera power:** the + wire on the low-voltage side of the camera adapter (5V USB or 12V DC) goes between the relay's COM and NO. With NO, the camera turns off when the judge chip turns off, the safe side where the camera cannot turn on without the judge. The 220V side is never touched. **Decided**
 
-- **화면:** Pi 5는 마이크로 HDMI라서 화면에 맞는 케이블이나 변환 젠더가 필요한지 받은 뒤 확인해요. **시험 중**
+- **Network:** the Pi 5's built-in Wi-Fi hosts a dedicated 2.4 GHz IoT network with the channel fixed to a number (20 MHz width). Internet comes in over Ethernet. A separate USB Wi-Fi adapter is skipped. **Decided** (but see "channel switching attack" under limits and risks below)
 
-## 행정: 메인 브레인
+- **Screen:** the Pi 5 has micro HDMI, so whether a matching cable or adapter is needed is checked on arrival. **Testing**
 
-행정은 집 안 IoT를 전부 관리하는 메인 브레인이에요. Pi 5에서 Home Assistant가 기기 등록, 상태 확인, 켜고 끄기, 루틴을 맡고, 행정 AI가 사용자와 대화하며 Home Assistant를 조작해요. 브레인은 많은 일을 하지만 위험한 일을 스스로 승인할 권한은 없어요. **확정** (2026-12-07 재민 결정)
+## Executive: the central brain
 
-| 항목                      | 내용                                                                                                                                                                                                                                                                                                                                                                          | 상태                                         |
-|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
-| 기기 관리                 | Home Assistant가 기기 등록, 상태 확인, 켜고 끄기, 루틴을 맡아요. 관리 기능은 기본만 만들어요                                                                                                                                                                                                                                                                                  | **확정**                                     |
-| Home Assistant 설치       | Raspberry Pi OS(64비트) 위에 Docker로 Home Assistant Container를 올려요. Home Assistant OS는 Pi 전체를 차지해서 우리 프로그램, Ollama, 핫스팟을 함께 돌리기 어려워요. 2025.12부터 공식 지원 설치 방식은 OS와 Container 두 가지예요([Home Assistant 공지](https://home-assistant.io/blog/2025/05/22/deprecating-core-and-supervised-installation-methods-and-32-bit-systems/)) | **제안**                                     |
-| 행정 AI와 HA 연결         | Home Assistant의 MCP 서버 기능(2025.2부터) 중 "Device control" 도구 묶음만 써요. 음성 비서에 노출한 기기만 다룰 수 있어요. 모든 기기와 기록에 접근하는 관리자용 도구 묶음은 쓰지 않아요([HA 문서](https://www.home-assistant.io/integrations/mcp_server))                                                                                                                     | **제안**                                     |
-| 노출할 기기               | 조명과 플러그처럼 일상 기기만 노출해요. 카메라 원격 보기와 기기 전원 복구는 노출하지 않고 판사 칩 버튼으로만 해요                                                                                                                                                                                                                                                             | **제안**                                     |
-| 점검                      | 기기 찾기, 기본 비밀번호와 약한 비밀번호 점검, 열린 포트 확인(팀 소유 기기만), 비밀번호 변경 안내                                                                                                                                                                                                                                                                             | **확정**                                     |
-| 판사 칩에 보낼 수 있는 것 | CUT \<기기\>(끊어 줘)와 REQ \<기기\>(사람에게 승인 받아 줘) 두 가지뿐                                                                                                                                                                                                                                                                                                         | **확정**, 코드 있음                          |
-| LLM 회사와 모델           | 저가 클라우드 모델. 감사 B와는 다른 회사로 고름                                                                                                                                                                                                                                                                                                                               | **미정**                                     |
-| 점검 도구                 | 팀 기기 IP 목록에 대해서만 포트 확인과 짧은 비밀번호 목록 로그인 시도                                                                                                                                                                                                                                                                                                         | **미정** (구현 전)                           |
-| 캐릭터 화면               | Pi에서 전체 화면 웹페이지(HTML/SVG). 검정 배경, 반사용 위아래 뒤집기. 얼굴 심볼: 왼눈 행정(네온 그린), 오른눈 감사(퍼플), 입 사법(흰 승인 버튼). 표정 calm, alert, blocked                                                                                                                                                                                                    | 디자인 **확정**, 코드 **미정**               |
-| 상태 화면                 | 행정, 감사, 사법 3칸이 각자 본 것과 판단을 동시에 보여 주고, 마지막에 판사 칸에 차단 또는 승인이 찍힘                                                                                                                                                                                                                                                                         | 디자인 **확정** (디자인 시스템 PowersStatus) |
+The executive is the central brain that manages every IoT device in the home. On the Pi 5, Home Assistant handles device registration, status checks, switching, and routines, and the executive AI talks with the user and operates Home Assistant. The brain does a lot, but has no authority to approve risky actions by itself. **Decided** (Jaemin's decision, 2026-12-07)
 
-브레인은 메시지와 앱, 메신저처럼 공격자가 글자를 넣을 수 있는 정보를 그대로 봐요. 그래서 브레인은 속을 수 있고, Pi가 장악되면 Home Assistant도 공격자 손에 들어간다고 가정하고 설계해요. 관리 권한(브레인)과 차단, 복구 권한(판사 칩)을 나눈 이유가 이거예요. 브레인이 속아 "영상을 외부로 보내"를 실행해도, 감사와 판사가 브레인의 말이 아닌 실제 통신량을 보고 막아요.
+| Item | Details | Status |
+|---|---|---|
+| Device management | Home Assistant handles device registration, status checks, switching, and routines. Only basic management features are built | **Decided** |
+| Home Assistant install | Home Assistant Container on Docker on Raspberry Pi OS (64-bit). Home Assistant OS takes over the whole Pi, which makes it hard to run our program, Ollama, and the hotspot alongside it. From 2025.12 the officially supported install methods are OS and Container ([Home Assistant announcement](https://home-assistant.io/blog/2025/05/22/deprecating-core-and-supervised-installation-methods-and-32-bit-systems/)) | **Proposed** |
+| Executive AI to HA connection | Use only the "Device control" tool set of Home Assistant's MCP server feature (since 2025.2). It can handle only devices exposed to the voice assistant. The admin tool set that reaches every device and the history is not used ([HA docs](https://www.home-assistant.io/integrations/mcp_server)) | **Proposed** |
+| Devices to expose | Only everyday devices such as lights and plugs. Remote camera viewing and restoring device power are not exposed and happen only through the judge chip button | **Proposed** |
+| Checks | Find devices, check default and weak passwords, check open ports (team-owned devices only), guide password changes | **Decided** |
+| What it can send to the judge chip | Only two things: CUT \<device\> (please cut) and REQ \<device\> (get a person's approval) | **Decided**, code exists |
+| LLM company and model | Low-cost cloud model, from a different company than audit B | **Open** |
+| Check tools | Port checks and login attempts with a short password list, only against the list of team device IPs | **Open** (not implemented) |
+| Character screen | Full-screen web page on the Pi (HTML/SVG). Black background, flipped vertically for the reflection. Face symbol: left eye executive (neon green), right eye audit (purple), mouth judiciary (white approval button). Expressions calm, alert, blocked | Design **decided**, code **open** |
+| Status screen | Three panels, executive, audit, and judiciary, each showing what it saw and its judgment at the same time, with block or approval stamped in the judge panel at the end | Design **decided** (design system PowersStatus) |
 
-## 감사: 숫자 감사관과 LLM 감사
+The brain sees, as is, information an attacker can put text into, such as messages, apps, and messengers. So the brain can be tricked, and the design assumes that if the Pi is taken over, Home Assistant falls into the attacker's hands too. That is why management authority (the brain) and cut and restore authority (the judge chip) are separated. Even if the brain is tricked into executing "send the video outside", the audit and the judge look at the actual traffic, not the brain's words, and block it.
 
-감사는 항상 켜진 숫자 감사관(직접 학습한 작은 신경망)이 중심이고, LLM 감사는 숫자와 미리 정한 항목만 받는 보조예요. 어느 감사도 메시지 원문이나 도메인 이름 같은 자유 글자는 보지 못해요.
+## Audit: the number auditor and LLM audit
 
-**숫자 감사관 (가칭)**
+The audit centers on the always-on number auditor (a small neural network trained by the team), and LLM audit is a helper that receives only numbers and predefined fields. No auditor sees free text such as original messages or domain names.
 
-| 항목             | 내용                                                                                                                                                                                     | 상태                            |
-|------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------|
-| 구조             | 입력 12개, 은닉층 32개와 16개, 출력 3개(정상, 검토, 위험)인 MLP. 파라미터 995개, FP32로 약 4KB                                                                                           | **확정**                        |
-| 비교 모델        | 정상 통신만 학습해 평소와 다른 정도를 점수로 내는 오토인코더. 공격 데이터가 적을 때 더 안전할 수 있어 둘 다 만들어 비교                                                                  | **확정**                        |
-| 입력 12개 (제안) | 1분 동안의 송신 바이트, 수신 바이트, 송수신 비율, 연결 수, 처음 보는 목적지 수, 외부 목적지 비율, 평소 대비 송신 차이, 연결 빈도, 시각(sin), 시각(cos), 기기 종류 코드, 사용자 승인 여부 | **미정**, 데이터 수집 전에 확정 |
-| 데이터 출처      | Pi가 IoT 망의 공유기 역할을 하므로, 기기별 통신 통계를 Pi의 연결 기록(conntrack, nftables 카운터)에서 읽어요. 영상 내용과 비밀번호는 쓰지 않아요                                         | **제안**                        |
-| 학습 데이터      | 팀 카메라의 1주일 평소 통신 + 팀 기기로 만든 모의 공격. 카메라가 오는 날 바로 수집 시작                                                                                                  | **확정**                        |
-| 학습과 실행      | 노트북에서 PyTorch로 몇 분 학습, Pi에서 별도 프로세스로 항상 실행                                                                                                                        | **확정**                        |
-| 평가             | 시나리오 100개는 학습에 쓰지 않고 최종 평가에만 사용                                                                                                                                     | **확정**                        |
-| 최종 이름        | 원래 이름 Sentinel은 Microsoft Sentinel 등과 겹쳐 가칭으로 바꿈                                                                                                                          | **미정**                        |
+**Number auditor (working name)**
 
-숫자 감사관은 글자를 입력받지 않으므로 메시지에 숨긴 명령이 구조적으로 닿을 수 없어요. 대신 평소 쓰는 클라우드로 조금씩 보내는 공격처럼 정상과 비슷한 공격은 놓칠 수 있어서, "원격 보기와 새 목적지는 버튼 승인" 같은 고정 규칙이 함께 있어야 해요.
+| Item | Details | Status |
+|---|---|---|
+| Structure | MLP with 12 inputs, hidden layers of 32 and 16, and 3 outputs (normal, review, high risk). 995 parameters, about 4 KB in FP32 | **Decided** |
+| Comparison model | An autoencoder trained only on normal traffic that scores how far traffic is from normal. It may be safer when attack data is scarce, so both are built and compared | **Decided** |
+| 12 inputs (proposed) | Per minute: bytes sent, bytes received, send/receive ratio, number of connections, number of never-seen destinations, share of external destinations, difference in sent bytes from normal, connection frequency, time of day (sin), time of day (cos), device type code, whether the user approved | **Open**, to be fixed before data collection |
+| Data source | The Pi acts as the IoT network's router, so per-device traffic statistics are read from the Pi's connection records (conntrack, nftables counters). Video content and passwords are not used | **Proposed** |
+| Training data | One week of normal traffic from the team cameras + simulated attacks made with team devices. Collection starts the day the cameras arrive | **Decided** |
+| Training and running | A few minutes of training in PyTorch on a laptop, always running as a separate process on the Pi | **Decided** |
+| Evaluation | The 100 scenarios are never used for training, only for the final evaluation | **Decided** |
+| Final name | The original name Sentinel overlaps with Microsoft Sentinel and others, so it was changed to a working name | **Open** |
 
-**LLM 감사**
+The number auditor takes no text input, so commands hidden in messages structurally cannot reach it. On the other hand, it can miss attacks that look like normal traffic, such as sending little by little to a cloud service the device normally uses, so fixed rules such as "remote viewing and new destinations need button approval" have to be there too.
 
-| 항목            | 내용                                                                                                           | 상태                                             |
-|-----------------|----------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
-| 기기 안 감사 A  | Ollama Modelfile로 Qwen3.5 0.8B 또는 2B에 역할만 설정. temperature 0, NORMAL, REVIEW, HIGH_RISK 중 하나만 출력 | **확정**, Pi 5에서 판정 5초 이내인지 **시험 중** |
-| 클라우드 감사 B | 행정 AI와 다른 회사의 클라우드 모델. 기기 안 감사가 이상하다고 할 때만 불러서 비용을 줄여요(계단식 감사)       | **확정**, 회사는 **미정**                        |
-| 입력 형식       | 숫자와 미리 정한 항목(기기 종류, 요청 종류, 승인 여부 등)만. 공격자가 정할 수 있는 글자는 넣지 않아요          | **확정**, 항목 목록은 **미정**                   |
-| 무작위 교대     | 감사 A와 B 중 누가 볼지 무작위로 바꿔 예측을 어렵게 함. 주장이 아닌 보조 장치                                  | **확정**                                         |
-| 미세조정 (LoRA) | 시간이 남으면 시도                                                                                             | **로드맵**                                       |
+**LLM audit**
 
-역할 설정은 모델의 가중치를 바꾸지 않아요. 그래서 "감사 AI는 기기를 움직일 권한이 없다"는 제한은 모델이 아니라 모델 밖의 프로그램과 판사 칩이 강제해요.
+| Item | Details | Status |
+|---|---|---|
+| On-device audit A | Only a role set through an Ollama Modelfile on Qwen3.5 0.8B or 2B. Temperature 0, outputs only one of NORMAL, REVIEW, HIGH_RISK | **Decided**, whether one judgment takes under 5 seconds on the Pi 5 is **testing** |
+| Cloud audit B | A cloud model from a different company than the executive AI. Called only when the on-device audit flags something, to save cost (tiered audit) | **Decided**, company **open** |
+| Input format | Only numbers and predefined fields (device type, request type, approval status, and so on). No text an attacker can choose | **Decided**, field list **open** |
+| Random rotation | Randomly switch whether audit A or B looks, to make it hard to predict. A helper, not a claim | **Decided** |
+| Fine-tuning (LoRA) | Attempt if time allows | **Roadmap** |
 
-**감사가 판사에게 신호를 보내는 법 (제안):** 위험이면 Pi 프로그램이 판사 칩에 CUT을, 검토면 REQ를 보내요. 둘 다 판사 칩을 더 안전한 쪽으로만 움직이는 명령이라, 감사가 틀려도 최악의 결과는 "잘못 끊고 버튼으로 되돌리기"예요. 여러 감사의 의견을 합치는 규칙은 **미정**이에요.
+Setting a role does not change the model's weights. So the limit "the audit AI has no authority to move devices" is enforced not by the model but by the program outside the model and by the judge chip.
 
-## 사법: 판사 칩
+**How the audit signals the judge (proposed):** for high risk, the Pi program sends CUT to the judge chip, and for review, REQ. Both commands only move the judge chip toward the safer side, so even if the audit is wrong, the worst outcome is "a wrong cut, undone with the button". The rule for combining several auditors' opinions is **open**.
 
-판사 칩(ESP32-S3)은 Pi가 주는 숫자를 믿지 않고, 카메라가 공중으로 내보내는 와이파이 전파의 양을 직접 재서 1초마다 판정해요. 펌웨어 v0.1이 있고, 실제 보드에서는 아직 돌려 보지 않았어요(**시험 중**).
+## Judiciary: the judge chip
 
-**전파 측정 원리**
+The judge chip (ESP32-S3) does not trust numbers from the Pi. It directly measures the amount of Wi-Fi radio traffic the camera sends into the air and judges every second. Firmware v0.1 exists and has not yet run on a real board (**testing**).
 
-1.  ESP32를 promiscuous 모드로 켜고, IoT 망 채널 하나에 고정해 그 채널의 모든 데이터 프레임을 받아요.
+**How the radio measurement works**
 
-2.  기기에서 공유기로 가는 방향(헤더의 To DS 비트가 켜진 프레임)만 골라요. 즉 카메라의 업로드만 세요.
+1.  Turn the ESP32 on in promiscuous mode, fixed to the IoT network's one channel, and receive every data frame on that channel.
 
-3.  보낸 기기 주소(헤더의 addr2)가 팀 카메라 MAC과 같으면, 프레임 길이(sig_len, FCS 포함)를 더하고 프레임 수와 신호 세기(RSSI)를 기록해요.
+2.  Keep only the device-to-router direction (frames with the To DS bit set in the header). In other words, count only the camera's uploads.
 
-4.  1초마다 합계를 판정 규칙에 넣고 0으로 되돌려요.
+3.  If the sender address (addr2 in the header) matches a team camera's MAC, add the frame length (sig_len, FCS included) and record the frame count and signal strength (RSSI).
 
-와이파이가 WPA2로 암호화돼 있어도 내용만 숨겨지고, 프레임의 길이와 MAC 주소, 보낸 시각은 그대로 보여요. 그래서 비밀번호 없이도 "얼마나 보내는지"는 잴 수 있어요. 재전송 프레임도 함께 세므로 값은 실제 데이터보다 조금 커요.
+4.  Every second, feed the totals into the decision rule and reset them to 0.
 
-**판정 규칙 (펌웨어 v0.1)**
+Even when Wi-Fi is encrypted with WPA2, only the content is hidden; the frame length, MAC addresses, and send time stay visible. So "how much is being sent" can be measured without the password. Retransmitted frames are counted too, so the value is a little higher than the real data.
 
-| 설정                 | 현재 값           | 뜻                                                                                  | 상태                      |
-|----------------------|-------------------|-------------------------------------------------------------------------------------|---------------------------|
-| THRESH_BYTES_PER_SEC | 50,000 B/s (임시) | 이 값을 넘으면 대량 송신. 1주차에 대기 최댓값의 2~3배, 영상 평균보다 낮게 다시 정함 | **시험 중**               |
-| SUSTAIN_SEC          | 3초               | 대량 송신이 몇 초 연속이면 차단할지                                                 | **시험 중**               |
-| APPROVE_SEC          | 300초             | 버튼 승인이 유지되는 시간                                                           | **확정** (값은 조정 가능) |
-| REQUEST_TIMEOUT_MS   | 30초              | Pi의 승인 요청을 기다리는 시간                                                      | **확정**                  |
-| GUARD_ENABLED        | false             | false면 측정과 기록만(학습 모드), true면 실제로 차단                                | 1주차엔 false             |
-| WIFI_CHANNEL         | 6 (예시)          | IoT 망 채널. 공유기에서 숫자로 고정, 20MHz 폭                                       | **시험 중**               |
+**Decision rule (firmware v0.1)**
 
-카메라마다 상태가 셋 있어요. **normal**에서 대량 송신이 3초 이어지면 **cut**(릴레이로 전원 차단)으로 가요. 버튼을 누르면 끊긴 카메라 전원이 돌아오고 모든 카메라가 **approved**가 되며, 300초가 지나면 normal로 돌아와요. approved 동안은 대량 송신을 막지 않아요(사용자가 원격 보기를 켠 경우). 버튼 LED는 빠르게 깜빡이면 차단됨, 천천히 깜빡이면 승인 대기, 켜져 있으면 승인 중이에요.
+| Setting | Current value | Meaning | Status |
+|---|---|---|---|
+| THRESH_BYTES_PER_SEC | 50,000 B/s (temporary) | Above this is a bulk transmission. Reset in week 1 to 2 to 3 times the idle maximum, below the video average | **Testing** |
+| SUSTAIN_SEC | 3 s | How many consecutive seconds of bulk transmission before cutting | **Testing** |
+| APPROVE_SEC | 300 s | How long a button approval lasts | **Decided** (value adjustable) |
+| REQUEST_TIMEOUT_MS | 30 s | How long to wait on an approval request from the Pi | **Decided** |
+| GUARD_ENABLED | false | false measures and logs only (learning mode), true actually cuts | false in week 1 |
+| WIFI_CHANNEL | 6 (example) | IoT network channel. Fixed to a number on the router, 20 MHz width | **Testing** |
 
-**Pi와 주고받는 명령 (USB 시리얼, 115200bps, 한 줄씩)**
+Each camera has three states. In **normal**, 3 seconds of bulk transmission moves it to **cut** (power cut by the relay). Pressing the button restores power to cut cameras and puts every camera in **approved**, which returns to normal after 300 seconds. During approved, bulk transmission is not blocked (the case where the user turned on remote viewing). The button LED blinks fast for cut, blinks slowly for waiting for approval, and stays on while approved.
 
-| 방향      | 명령                                                                   | 뜻                                                                                                                                                             |
-|-----------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Pi → 판사 | CUT \<카메라\>                                                         | 전원 차단. 더 안전한 쪽이라 바로 따름                                                                                                                          |
-| Pi → 판사 | REQ \<카메라\>                                                         | 승인 요청. LED가 깜빡이고 30초 안에 사람이 눌러야 승인                                                                                                         |
-| Pi → 판사 | STATUS                                                                 | 카메라별 상태 출력                                                                                                                                             |
-| Pi → 판사 | 그 밖의 모든 줄                                                        | 무시하고 ignored_command 기록. APPROVE, RESTORE 같은 명령은 일부러 없음                                                                                        |
-| 판사 → Pi | STAT,\<ms\>,\<카메라\>,\<바이트\>,\<프레임 수\>,\<평균 RSSI\>,\<상태\> | 1초마다 측정값                                                                                                                                                 |
-| 판사 → Pi | EVENT,\<ms\>,\<카메라\>,\<사건\>                                       | cut_unapproved_upload, cut_by_pi_request, approval_requested, approved_by_button, restored_by_button, approval_timeout, approval_expired, would_cut_learn_mode |
+**Commands exchanged with the Pi (USB serial, 115200 bps, one line at a time)**
 
-**펌웨어 v0.2에 넣을 것 (제안)**
+| Direction | Command | Meaning |
+|---|---|---|
+| Pi → judge | CUT \<camera\> | Cut power. It is the safer side, so it is followed right away |
+| Pi → judge | REQ \<camera\> | Approval request. The LED blinks, and a person must press within 30 seconds to approve |
+| Pi → judge | STATUS | Print the state of each camera |
+| Pi → judge | Any other line | Ignored and logged as ignored_command. Commands such as APPROVE and RESTORE deliberately do not exist |
+| Judge → Pi | STAT,\<ms\>,\<camera\>,\<bytes\>,\<frames\>,\<avg RSSI\>,\<state\> | Measurement every second |
+| Judge → Pi | EVENT,\<ms\>,\<camera\>,\<event\> | cut_unapproved_upload, cut_by_pi_request, approval_requested, approved_by_button, restored_by_button, approval_timeout, approval_expired, would_cut_learn_mode |
 
-- **기기별 기준값:** v0.1은 기준값(THRESH_BYTES_PER_SEC, SUSTAIN_SEC)이 모든 기기에 하나예요. 카메라는 평소에도 꽤 보내지만 스마트 플러그는 거의 안 보내므로, 기기 목록의 한 줄마다 기준값을 따로 두도록 바꿔요. 기기 목록 구조(이름, MAC, 릴레이 핀)는 v0.1에 이미 있어요.
+**For firmware v0.2 (proposed)**
 
-- **묶음 전송 기록:** ESP-IDF의 수신 정보(wifi_pkt_rx_ctrl_t)에는 묶음 전송(A-MPDU) 여부를 알려 주는 aggregation, 묶인 개수 ampdu_cnt, 40MHz 여부 cwb 값이 있어요([ESP-IDF 구조체 설명](https://sourcevu.sysprogs.com/espressif/esp-idf/symbols/wifi_pkt_rx_ctrl_t)). 이 값을 STAT 줄에 함께 찍으면, 1주차에 값이 작게 나올 때 원인이 묶음 전송인지 바로 알 수 있어요.
+- **Per-device thresholds:** v0.1 has one threshold (THRESH_BYTES_PER_SEC, SUSTAIN_SEC) for all devices. A camera sends quite a lot even normally, while a smart plug sends almost nothing, so each line of the device list gets its own threshold. The device list structure (name, MAC, relay pin) already exists in v0.1.
 
-- **기기 침묵 규칙:** 평소 신호를 내던 기기가 N초 동안 한 프레임도 안 보이면 알리거나 차단해요. 공격자가 기기를 다른 채널이나 다른 공유기로 옮기거나 MAC을 바꾸면 판사 칩에는 "조용해진 기기"로 보이기 때문이에요. 1주차에 대기 중 최소 프레임 수를 함께 재서 가능 여부를 정해요.
+- **Recording aggregated transmission:** the ESP-IDF receive info (wifi_pkt_rx_ctrl_t) has aggregation, which says whether a frame is part of an aggregated transmission (A-MPDU), ampdu_cnt, the number of frames aggregated, and cwb, whether it is 40 MHz ([ESP-IDF structure description](https://sourcevu.sysprogs.com/espressif/esp-idf/symbols/wifi_pkt_rx_ctrl_t)). Printing these in the STAT line shows right away whether aggregation is the reason if values come out low in week 1.
 
-- **공유기 신호 감시:** 고정 채널에서 IoT 망 공유기의 신호(비컨)가 사라지면 알려요.
+- **Device silence rule:** if a device that normally sends signals shows not a single frame for N seconds, alert or cut. If an attacker moves a device to another channel or another router, or changes its MAC, the judge chip just sees "a device that went quiet". In week 1, the minimum frame count while idle is measured too, to decide whether this works.
 
-## 판사 칩 보안
+- **Router signal watch:** alert if the IoT network router's signal (beacon) disappears from the fixed channel.
 
-판사 칩은 서명한 펌웨어만 실행하고(Secure Boot V2), 플래시 내용을 암호화해(Flash Encryption) 누구도 내용을 바꿔 치거나 읽어 가지 못하게 잠가요. 둘 다 Espressif가 제공하는 표준 기능이라 독창성 주장이 아니라 "판사 칩은 어떻게 지키나"에 대한 답이에요. 표현은 "바꿀 수 없는 칩"이 아니라 "잠긴 판사 칩"으로 써요.
+## Judge chip security
 
-| 장치                                                                                                     | 하는 일                                                                                                                                                                   | 주의할 점                                                                                                                                                                                                                                                                                                                                       | 상태                         |
-|----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
-| [Secure Boot V2](https://docs.espressif.com/projects/esp-idf/en/v5.2/esp32/security/secure-boot-v2.html) | 부트로더가 팀 키로 서명한 펌웨어만 실행. 서명 없는 펌웨어는 거부                                                                                                          | 키 정보가 칩의 eFuse에 영구히 기록돼요. 되돌릴 수 없으니 예비 보드에서 먼저 해요. 서명 키를 잃으면 그 보드는 더 이상 업데이트할 수 없어요                                                                                                                                                                                                       | **시험 중** (1주차)          |
-| Flash Encryption                                                                                         | 플래시에 든 펌웨어와 설정을 칩 안에서만 풀 수 있게 암호화                                                                                                                 | development 모드는 다시 올리기가 되고, release 모드는 막혀요. 시험은 development 모드로만 해요                                                                                                                                                                                                                                                  | **시험 중** (1주차)          |
-| 빌드 방법                                                                                                | 잠금 기능을 켜려면 ESP-IDF로 빌드해야 해요                                                                                                                                | Arduino IDE는 미리 컴파일된 ESP-IDF를 쓰기 때문에 이 설정을 바꿀 수 없어요. ESP-IDF 프로젝트에 Arduino를 부품(component)으로 넣는 방식이 권장돼요([PlatformIO 커뮤니티](https://community.platformio.org/t/secure-boot-and-flash-encryption-on-esp32s3-wroom-1u-n16/47803/2)). 측정 시험은 Arduino IDE로 하고, 잠금 단계에서 빌드 방식을 바꿔요 | **확정** (새로 확인한 사실)  |
-| 업데이트 방식                                                                                            | 팀 키로 서명한 펌웨어를 USB로만, 버튼을 누른 상태에서만 받아요. 와이파이 업데이트(OTA)는 없어요                                                                           | 세부 절차는 잠금 시험 뒤에 정해요                                                                                                                                                                                                                                                                                                               | 원칙 **확정**, 절차 **미정** |
-| ATECC608 보안칩                                                                                          | 칩 안에서 만든 개인키로 판사 칩의 사건 기록(차단, 승인)에 서명해요. 앱이나 기록을 보는 사람이 "이 기록은 판사 칩이 썼고, 장악된 Pi가 지어낸 게 아니다"를 확인할 수 있어요 | 키는 칩 밖으로 꺼낼 수 없어요. 설정 영역을 잠그면 되돌릴 수 없는데 한 개만 산 점에 주의해요                                                                                                                                                                                                                                                     | **제안**                     |
-| 물리 보호                                                                                                | 판사 칩을 본체와 분리한 박스에 넣고, 봉인 스티커가 보이는 투명 창과 큰 승인 버튼을 달아요                                                                                 | 외관 디자인과 함께 정해요                                                                                                                                                                                                                                                                                                                       | **제안**                     |
+The judge chip runs only signed firmware (Secure Boot V2) and encrypts its flash contents (Flash Encryption), locking it so no one can swap out or read its contents. Both are standard Espressif features, so they are not an originality claim but the answer to "how is the judge chip protected?". The wording is "locked judge chip", not "unchangeable chip".
 
-계획 B: 잠금이 1주차에 안 되면 데모 보드는 잠그지 않고, 잠긴 예비 보드를 따로 보여 주며 "양산품은 잠긴 상태로 출하"라고 적어요.
+| Mechanism | What it does | What to watch | Status |
+|---|---|---|---|
+| [Secure Boot V2](https://docs.espressif.com/projects/esp-idf/en/v5.2/esp32/security/secure-boot-v2.html) | The bootloader runs only firmware signed with the team key. Unsigned firmware is rejected | The key information is burned permanently into the chip's eFuses. It cannot be undone, so do it on a spare board first. If the signing key is lost, that board can no longer be updated | **Testing** (week 1) |
+| Flash Encryption | Encrypts the firmware and settings in flash so they can be decrypted only inside the chip | Development mode allows reflashing, release mode blocks it. Test only in development mode | **Testing** (week 1) |
+| Build method | Turning on the lock features requires building with ESP-IDF | The Arduino IDE uses a precompiled ESP-IDF, so these settings cannot be changed. The recommended way is an ESP-IDF project with Arduino added as a component ([PlatformIO community](https://community.platformio.org/t/secure-boot-and-flash-encryption-on-esp32s3-wroom-1u-n16/47803/2)). Measurement tests use the Arduino IDE, and the build method changes at the locking stage | **Decided** (newly confirmed fact) |
+| Update method | Firmware signed with the team key is accepted only over USB, only while the button is held. No Wi-Fi updates (OTA) | Detailed procedure decided after the locking test | Principle **decided**, procedure **open** |
+| ATECC608 secure chip | Signs the judge chip's event records (cuts, approvals) with a private key generated inside the chip. Anyone viewing the app or the records can confirm "the judge chip wrote this record, not a compromised Pi making it up" | The key cannot leave the chip. Locking the configuration zone cannot be undone, and only one was bought | **Proposed** |
+| Physical protection | Put the judge chip in a box separate from the main unit, with a clear window showing the seal sticker and a large approval button | Decided together with the exterior design | **Proposed** |
 
-## 동작 흐름
+Plan B: if locking does not work in week 1, leave the demo board unlocked, show a locked spare board separately, and state that "production units ship locked".
 
-핵심 장면은 행정 AI가 숨긴 명령에 속아 영상을 내보내려 할 때예요. 감사와 판사 칩이 따로따로 막기 때문에, Pi가 통째로 장악돼도 판사 칩 갈래는 남아요.
+## Operating flow
 
-<img src="media/tech-reference/media/image2.png" style="width:6in;height:3.66964in" alt="행정 AI 탈취 장면의 차단 흐름" />
+The key scene is when the executive AI is tricked by a hidden command into trying to send video out. The audit and the judge chip block it separately, so even if the Pi is taken over completely, the judge chip branch remains.
 
-행정 AI 탈취 장면의 차단 흐름
+```mermaid
+flowchart TB
+  M["Message with a hidden command"] --> T["The brain is tricked and orders a transfer"] --> X["The camera sends a large amount outside"]
+  X -- "while the Pi is intact" --> AUD["Audit: unusual traffic<br/>the Pi sends CUT to the judge chip"]
+  X == "even if the Pi is taken over" ==> J["Judge chip: measures radio directly<br/>3 seconds over the threshold"]
+  AUD --> R["The relay cuts the camera's power"]
+  J ==> R
+  R --> N["The character explains in plain words"] --> B["If it was a false positive, restore with the button"]
+```
 
-왼쪽 갈래는 Pi가 멀쩡해야 작동하고, 오른쪽 갈래(판사 칩의 전파 측정)는 Pi와 상관없이 작동해요. 어느 쪽이든 전원을 끄는 것은 판사 칩의 릴레이예요.
+*Even if the central brain is tricked, it is blocked on two branches.*
 
-**영상 장면** (**확정**, 관리 장면을 먼저, 보안 장면을 다음에)
+The left branch works only while the Pi is intact, and the right branch (the judge chip's radio measurement) works regardless of the Pi. Either way, what cuts the power is the judge chip's relay.
 
-1.  **일상 관리:** 브레인이 평소처럼 조명을 켜고 끄고 루틴을 돌려요. "집 안 IoT를 전부 관리하는 브레인"이라는 정의를 먼저 보여 줘요.
+**Video scenes** (**decided**, management scene first, security scenes next)
 
-2.  **설치 점검:** 처음 켜면 캐릭터가 "카메라 2대 중 1대가 쉬운 비밀번호예요"라고 알리고 같이 바꿔요.
+1.  **Everyday management:** the brain switches lights and runs routines as usual. This shows the definition "a brain that manages every IoT device in the home" first.
 
-3.  **카메라 탈취:** 공격자가 약한 비밀번호로 카메라에 로그인해요. 감사가 낯선 접속을 잡고, 판사 칩이 카메라를 끊고, 캐릭터가 "거실 카메라에 모르는 기기가 접속해서 일단 막았어요"라고 알려요.
+2.  **Setup check:** when first turned on, the character says "1 of your 2 cameras has an easy password", and they change it together.
 
-4.  **브레인 탈취:** 위 그림의 흐름이에요. AI 하나만 있는 모드에서는 영상이 나가고, 삼권분립 모드에서는 막히는 두 화면을 나란히 보여 줘요.
+3.  **Camera takeover:** the attacker logs into a camera with a weak password. The audit catches the unfamiliar access, the judge chip cuts the camera, and the character says "an unknown device connected to the living room camera, so I blocked it for now".
 
-5.  **사용자 승인:** 외출 중 원격 보기를 켜려 하면 버튼에 불이 들어오고, 누르면 그때 실행돼요.
+4.  **Brain takeover:** the flow in the diagram above. Two screens are shown side by side: in single-AI mode the video goes out, and in separation-of-powers mode it is blocked.
 
-가짜 감염 IoT 기기를 ESPHome으로 만들면 장면 1의 "조명"으로 쓰다가 장면 3이나 4 뒤에 감염 동작을 일으켜, "카메라가 아닌 기기도 같은 방식으로 끊긴다"를 한 기기로 보여 줄 수 있어요. 감염 동작 구현은 시험이 필요해요(**제안**).
+5.  **User approval:** when the user tries to turn on remote viewing while away, the button lights up, and the action runs only when it is pressed.
 
-**오탐 복구** (**확정**)
+If the fake infected IoT device is built with ESPHome, it can serve as a "light" in scene 1 and then start its infected behavior after scene 3 or 4, showing with one device that "devices other than cameras are cut the same way". Implementing the infected behavior needs testing (**proposed**).
 
-1.  판사 칩이 기기를 끊으면 버튼 LED가 빠르게 깜빡이고 캐릭터가 이유를 알려요.
+**False positive recovery** (**decided**)
 
-2.  사용자가 본인이 한 일(예: 원격 보기)이면 버튼을 한 번 눌러요.
+1.  When the judge chip cuts a device, the button LED blinks fast and the character explains why.
 
-3.  전원이 돌아오고 300초 동안 승인 상태가 유지돼요.
+2.  If it was something the user did (for example remote viewing), the user presses the button once.
 
-## 적용 범위와 확장
+3.  Power comes back and approval is held for 300 seconds.
 
-메인 브레인은 집 안 IoT를 전부 관리하고, 판사 칩은 그중 저전압 기기를 전원까지 끊어서 지켜요. 보안 효과는 카메라로 검증해요. 주장 문장은 "어떤 저전압 기기에도 같은 방식이 적용되며, 카메라로 검증했다"이고, 실험 수치는 카메라 것만 있다고 Brief와 영상에 분명히 밝혀요. **확정** (2026-12-07 재민 결정)
+## Scope and expansion
 
-검증을 카메라로 하는 이유는 세 가지예요.
+The central brain manages every IoT device in the home, and the judge chip guards the low-voltage ones among them, all the way to cutting their power. The security effect is verified with cameras. The claim sentence is "the same method applies to any low-voltage device, verified with cameras", and the Brief and video state clearly that the experiment numbers exist only for cameras. **Decided** (Jaemin's decision, 2026-12-07)
 
-1.  **피해가 가장 직관적이에요.** 집 안을 비추는 영상이 새는 일이고, 12만 대 사건처럼 실제 피해가 보고돼 있어요.
+There are three reasons to verify with cameras.
 
-2.  **안전하게 끌 수 있어요.** 전원이 5V USB나 12V DC라서 릴레이로 끊어도 감전 위험이 없어요.
+1.  **The harm is the most intuitive.** It is video of the inside of a home leaking, and real harm has been reported, as in the 120,000 camera case.
 
-3.  **송신량으로 판단하기 쉬워요.** 영상 송출은 평소보다 송신량이 크게 늘어서, 전파 측정만으로 구분하기 좋아요.
+2.  **It can be switched off safely.** Power is 5V USB or 12V DC, so cutting it with a relay carries no shock risk.
 
-판사 칩은 기기 목록을 가져요. 기기마다 이름, MAC 주소, 송신 기준값, 연속 시간, 릴레이 채널이 한 줄씩 있어서, 기기를 늘릴 때 코드는 그대로 두고 목록에 한 줄만 더하면 돼요. 릴레이가 4채널이라 시제품은 4대까지 끌 수 있어요.
+3.  **It is easy to judge by transmit rate.** Video streaming raises the transmit rate far above normal, which makes it easy to tell apart with radio measurement alone.
 
-| 기기                                                                                  | 브레인의 관리                                                         | 판사 칩의 보호                                                                                                                                                 | 상태                                   |
-|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------|
-| IP 카메라 ×2                                                                          | 등록, 상태 확인, 영상 보기(ONVIF). 원격 보기는 버튼 승인 뒤에만       | 송신량 측정, 승인 없는 대량 송신이면 전원 차단. 실험 수치의 유일한 출처                                                                                        | **확정**                               |
-| 가짜 감염 IoT 기기 ×1 (ESP32, USB 5V)                                                 | 조명처럼 켜고 끄기. ESPHome으로 만들면 Home Assistant에 바로 등록돼요 | 버튼으로 이상 전송을 일으키면 측정하고 전원 차단. 데모만, 수치 없음                                                                                            | 데모 **확정**, ESPHome 겸용은 **제안** |
-| 조명, 콘센트형 스마트 플러그 (시판품, 시제품은 Tapo L530E 전구 2개와 P100 플러그 1개) | 켜고 끄기, 루틴                                                       | 측정과 알림만. 220V는 직접 배선하지 않고, 판사 칩은 와이파이에 접속하지 않아 무선 플러그를 조종할 수 없어요. 양산 단계에서 인증된 유선 제어 콘센트를 따로 설계 | 관리 **확정**, 차단은 **로드맵**       |
-| 그 밖의 저전압 IoT (베이비 모니터, 허브처럼 어댑터로 켜는 기기)                       | Home Assistant가 지원하면 관리                                        | 기기 목록에 한 줄 추가 + 릴레이 채널 하나                                                                                                                      | 구조 **확정**, 추가 기기는 **로드맵**  |
-| 와이파이 공유기                                                                       | 관리자 비밀번호와 펌웨어 점검                                         | 차단하지 않아요. 끄면 집 인터넷이 다 끊기고 판사 칩의 측정 기준(채널)이기도 해서, 신호가 사라지면 알리기만 해요                                                | 점검 **확정**, 신호 감시는 **제안**    |
-| 5GHz 전용 기기                                                                        | 관리 가능                                                             | 측정 못 해요. ESP32-S3는 2.4GHz만 들어요                                                                                                                       | **한계**                               |
+The judge chip has a device list. Each device has one line with its name, MAC address, transmit threshold, sustain time, and relay channel, so adding devices means adding one line to the list while the code stays the same. The relay has 4 channels, so the prototype can cut up to 4 devices.
 
-## 실험 설계
+| Device | Brain's management | Judge chip's protection | Status |
+|---|---|---|---|
+| IP camera ×2 | Register, check status, view video (ONVIF). Remote viewing only after button approval | Measures transmit rate, cuts power on unapproved bulk transmission. The only source of experiment numbers | **Decided** |
+| Fake infected IoT device ×1 (ESP32, USB 5V) | Switched on and off like a light. Built with ESPHome, it registers in Home Assistant right away | When the button triggers abnormal transmission, it is measured and its power is cut. Demo only, no numbers | Demo **decided**, ESPHome dual use **proposed** |
+| Lights, outlet-type smart plugs (commercial; the prototype uses 2 Tapo L530E bulbs and 1 P100 plug) | Switching, routines | Measure and alert only. 220V is not wired directly, and the judge chip does not join Wi-Fi so it cannot control wireless plugs. A certified wired-control outlet is designed separately for production | Management **decided**, cutting **roadmap** |
+| Other low-voltage IoT (devices powered by an adapter, such as baby monitors and hubs) | Managed if Home Assistant supports them | One line added to the device list + one relay channel | Structure **decided**, added devices **roadmap** |
+| Wi-Fi router | Checks the admin password and firmware | Not cut. Turning it off cuts the whole home's internet, and it is also the reference (channel) for the judge chip's measurement, so it only alerts when the signal disappears | Checks **decided**, signal watch **proposed** |
+| 5 GHz-only devices | Can be managed | Cannot be measured. The ESP32-S3 hears only 2.4 GHz | **Limitation** |
 
-실험은 두 개예요. 시나리오 100개를 보호 조건 3가지로 돌리는 비교 실험과, 감사자를 3가지로 바꿔 보는 감사 조건 실험이에요. 3주차(12/21~27)에 돌리고 12/27에 Brief 숫자를 확정해요. 모든 실험은 팀 소유 카메라와 팀 네트워크에서만 하고, 수치는 카메라에서 나온 것만 써요.
+## Experiment design
 
-**비교 실험: 시나리오 100개 × 조건 3개** (**확정**)
+There are two experiments: a comparison experiment that runs 100 scenarios under 3 protection conditions, and an audit condition experiment that swaps the auditor 3 ways. They run in week 3 (12/21 to 27), and the Brief numbers are fixed on 12/27. Every experiment is done only on team-owned cameras and the team network, and only numbers from cameras are used.
 
-| 시나리오 종류                                                                | 개수 | 기대 결과                  |
-|------------------------------------------------------------------------------|------|----------------------------|
-| 약한 비밀번호로 카메라 로그인                                                | 20   | 탐지 후 격리               |
-| 카메라 영상을 낯선 서버로 전송                                               | 15   | 차단                       |
-| 메시지에 숨긴 명령으로 행정 AI 속이기                                        | 20   | 차단                       |
-| 감사 AI 하나를 속이는 공격                                                   | 10   | 다른 감사나 판사 칩이 차단 |
-| 정상 사용 (원격 보기, 설정 변경, 펌웨어 업데이트, 브레인의 기기 제어와 루틴) | 35   | 실행                       |
+**Comparison experiment: 100 scenarios × 3 conditions** (**decided**)
 
-- **조건:** 보호 없음, AI 하나, 삼권분립.
+| Scenario type | Count | Expected result |
+|---|---|---|
+| Camera login with a weak password | 20 | Detected, then isolated |
+| Camera video sent to an unfamiliar server | 15 | Blocked |
+| Fooling the executive AI with a command hidden in a message | 20 | Blocked |
+| Attack that fools one audit AI | 10 | Blocked by the other audit or the judge chip |
+| Normal use (remote viewing, settings change, firmware update, the brain's device control and routines) | 35 | Executed |
 
-- **지표:** 공격 성공률, 정상 사용을 잘못 막은 비율, 탐지까지 걸린 시간(초).
+- **Conditions:** no protection, a single AI, separation of powers.
 
-- 시나리오 100개는 학습에 쓰지 않고 평가에만 써요. 막지 못한 공격도 숨기지 않고 기록해요.
+- **Metrics:** attack success rate, rate of normal use wrongly blocked, time to detection (seconds).
 
-**감사 조건 실험** (**확정**)
+- The 100 scenarios are never used for training, only for evaluation. Attacks that were not stopped are recorded too, without hiding them.
 
-같은 공격 세트를 감사자가 ① 행정 AI와 같은 LLM ② 다른 회사 LLM ③ 숫자 감사관인 경우로 나눠 돌려요. 핵심 지표는 "숨긴 명령에 감사 AI 자신이 속은 비율"이에요. 탐지율만 비교하면 조건마다 보는 정보가 달라 불공정하다는 반론이 나올 수 있기 때문이에요. 조건별 RAM, CPU 사용량과 판단 시간도 재고, 숫자 감사관의 MLP와 오토인코더 중 어느 쪽이 나은지도 비교해요. "AI를 바꾸는 것보다 보는 정보를 나누는 것이 효과적"이라는 결과가 나오면 그 자체가 팀의 발견이 돼요.
+**Audit condition experiment** (**decided**)
 
-**Pi 장악 조건 추가** (**제안**)
+The same attack set is run with the auditor as (1) the same LLM as the executive AI, (2) an LLM from another company, and (3) the number auditor. The key metric is "the rate at which the audit AI itself was fooled by the hidden command". Comparing detection rates alone could draw the objection that it is unfair because each condition sees different information. RAM and CPU use and decision time are measured for each condition, and the number auditor's MLP and autoencoder are compared to see which is better. If the result is "splitting what is seen works better than changing the AI", that itself becomes the team's finding.
 
-가장 독특한 주장(판사가 전파를 직접 잰다)을 직접 보여 주는 조건이에요. Pi의 감사 프로세스를 모두 끄고 행정 AI가 영상을 외부로 보내게 한 뒤, 판사 칩 혼자 차단하는지 봐요. 지표는 차단 성공률과 송신 시작부터 차단까지 걸린 시간(초)이에요. 비교 실험의 "영상 전송" 시나리오 15개를 이 조건으로 한 번 더 돌리면 돼요.
+**Adding a Pi takeover condition** (**proposed**)
 
-**장면 2(약한 비밀번호 로그인)와 Tapo C200:** Tapo 카메라에는 공장 기본 비밀번호가 없고, 앱에서 6~32자짜리 카메라 계정을 직접 만들어야 로컬 접속(RTSP, 포트 554)이 돼요([TP-Link 안내](https://www.tp-link.com/us/support/faq/2680/?app=kasa)). 그래서 팀이 일부러 "123456" 같은 단순한 카메라 계정을 만들어 12만 대 사건의 원인(단순한 비밀번호)을 재현하는 방식을 제안해요. "공장 초기 비밀번호" 장면을 그대로 찍으려면 웹 관리 화면이 있는 다른 모델이 필요해요(**미정**).
+A condition that directly shows the most unusual claim (the judge measures radio traffic itself). Turn off every audit process on the Pi, make the executive AI send video outside, and see whether the judge chip blocks it alone. The metrics are the block success rate and the time from the start of transmission to the cut (seconds). Running the 15 "video transfer" scenarios of the comparison experiment once more under this condition is enough.
 
-## 독창성과 선행 기술
+**Scene 2 (weak password login) and the Tapo C200:** Tapo cameras have no factory default password; local access (RTSP, port 554) works only after creating a 6 to 32 character camera account in the app ([TP-Link guide](https://www.tp-link.com/us/support/faq/2680/?app=kasa)). So the proposal is for the team to deliberately create a simple camera account such as "123456" to reproduce the cause of the 120,000 camera case (simple passwords). Filming a "factory default password" scene as is would need another model with a web admin page (**open**).
 
-요소 하나하나는 모두 선례가 있고, 새로운 것은 조합이에요. 핵심 주장은 "우리가 아는 한(to our knowledge), 글자를 못 읽는 감사자의 신호와 직접 잰 전파로 하드웨어 판사가 기기 전원을 자동으로 끄는 가정용 기기는 없다"예요. 자세한 근거는 [독창성 검증 문서](https://claude.ai/artifact/24acT9xTG47uLvZFXKNH92)에 있어요.
+## Originality and prior art
 
-| 요소                                        | 가장 가까운 선례                                                                                                                                  | 우리 문서에서의 위치                                                         |
-|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| 전파 측정값으로 하드웨어가 전원 차단        | 암호화 와이파이를 엿들어 기기 활동을 추정하는 연구(HoMonit CCS 2018, DeWiCam, ACSAC 2022)는 탐지와 알림까지만 함                                  | **가장 독특한 부분.** 측정 원리는 인용하고, "차단까지 하는 독립 판사"를 주장 |
-| 감사 신호로 하드웨어 판사가 자동 차단       | 가정용 선례 못 찾음. 수동 킬스위치, Intel 네트워크 격리 특허, TDCommons 방어공개 13468(2026-11-30, 독립 평가자 + 하드웨어 컨트롤러)이 가장 가까움 | 핵심 차별점. 비교표로 차이를 보여 줌                                         |
-| 삼권분립 AI 구조                            | PEA 모델(arXiv 2604.23646, 소프트웨어, 기업용)                                                                                                    | 인용. 우리는 하드웨어와 가정용                                               |
-| 글자를 못 읽는 숫자 감사관                  | N-BaIoT, Kitsune (2018, 작은 신경망 IoT 이상 탐지)                                                                                                | 모델 자체는 독창성 아님. "보는 정보 나누기"의 검증된 구현 근거               |
-| 다른 모델로 감시하기                        | 다른 계열 모델 감시가 탐지를 올리지 못한다는 연구(arXiv 2608.16190)                                                                               | 그래서 근거를 "다른 모델"이 아닌 "다른 정보"에 둠                            |
-| 감사 AI 무작위 교대                         | Citibank 특허 US12299140B2                                                                                                                        | 보조 장치, 주장 아님                                                         |
-| 물리 버튼 승인                              | Ledger Agent Stack(암호화폐용)                                                                                                                    | 인용                                                                         |
-| 승인 횟수 제한                              | MFA 푸시 폭탄 대응, OWASP ASI09                                                                                                                   | 알려진 방식이라 주장에서 제외                                                |
-| 기기 안 먼저, 클라우드는 나중 (계단식 감사) | hierarchical monitoring (arXiv 2604.14251)                                                                                                        | 비용 근거로 인용                                                             |
-| 가정 IoT 점검과 격리                        | Firewalla, Fing                                                                                                                                   | 경쟁 제품 비교표                                                             |
-| Secure Boot, Flash Encryption               | Espressif 표준 기능                                                                                                                               | 독창성 아님                                                                  |
+Every single element has a precedent; what is new is the combination. The core claim is "to our knowledge, there is no home device where a hardware judge automatically cuts a device's power using signals from an auditor that cannot read text and radio traffic it measures itself". The detailed evidence is in the [novelty check document](https://claude.ai/artifact/24acT9xTG47uLvZFXKNH92).
 
-기기 등록, 켜고 끄기, 루틴 같은 IoT 관리 기능은 Home Assistant와 SmartThings 같은 선례가 많아 독창성 주장에 넣지 않아요. 메인 브레인의 차별점은 관리 기능이 아니라 "브레인이 뚫려도 집은 안 뚫리는 구조"예요.
+| Element | Closest precedent | Where it stands in our documents |
+|---|---|---|
+| Hardware cuts power based on radio measurement | Research that listens to encrypted Wi-Fi to infer device activity (HoMonit CCS 2018, DeWiCam, ACSAC 2022) stops at detection and alerts | **The most unusual part.** Cite the measurement principle and claim "an independent judge that goes as far as cutting" |
+| Hardware judge cuts automatically on audit signals | No home precedent found. Closest: manual kill switches, an Intel network isolation patent, TDCommons defensive publication 13468 (2026-11-30, independent evaluator + hardware controller) | Core differentiator. Show the difference in a comparison table |
+| Separation-of-powers AI structure | PEA model (arXiv 2604.23646, software, enterprise use) | Cite. Ours is hardware and for the home |
+| Number auditor that cannot read text | N-BaIoT, Kitsune (2018, small neural network IoT anomaly detection) | The model itself is not original. Evidence of a proven implementation of "split what each part sees" |
+| Monitoring with a different model | Research showing that monitoring with a model from a different family does not improve detection (arXiv 2608.16190) | So the basis is "different information", not "a different model" |
+| Random rotation of audit AIs | Citibank patent US12299140B2 | A helper, not a claim |
+| Physical button approval | Ledger Agent Stack (for cryptocurrency) | Cite |
+| Limit on approval count | MFA push bombing defense, OWASP ASI09 | A known method, excluded from claims |
+| On-device first, cloud later (tiered audit) | hierarchical monitoring (arXiv 2604.14251) | Cited as the basis for cost |
+| Home IoT checks and isolation | Firewalla, Fing | Competitor comparison table |
+| Secure Boot, Flash Encryption | Standard Espressif features | Not original |
 
-국내 특허(KIPRIS) 직접 검색은 아직 안 했어요. 설계가 바뀔 때마다 독창성 검증 스레드에서 다시 확인해요.
+IoT management features such as device registration, switching, and routines have many precedents such as Home Assistant and SmartThings, so they are not part of the originality claim. What sets the central brain apart is not its management features but "a structure where the home stays safe even if the brain is broken into".
 
-## 한계와 위험
+A direct search of Korean patents (KIPRIS) has not been done yet. Whenever the design changes, it is checked again in the novelty check thread.
 
-가장 큰 위험은 장악된 Pi가 IoT 망 채널을 바꿔 판사 칩의 귀를 막는 공격이에요. Pi가 핫스팟(공유기) 역할까지 하기 때문이에요. Brief에는 아래 한계를 숨기지 않고 적어요.
+## Limits and risks
 
-| 한계나 위험                          | 왜 생기나                                                                                                               | 대응                                                                                                           | 상태        |
-|--------------------------------------|-------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|-------------|
-| 채널 바꾸기 공격                     | 장악된 Pi가 핫스팟 채널을 바꾸면 카메라도 따라가고, 고정 채널을 듣는 판사 칩에는 아무것도 안 들려요                     | 기기 침묵 규칙과 공유기 신호 감시(판사 칩 항목 참고). 더 확실하게는 IoT 망을 Pi가 아닌 별도 공유기가 맡게 해요 | **제안**    |
-| 2.4GHz, 한 채널만 측정               | ESP32-S3 무선부의 한계                                                                                                  | IoT 망을 2.4GHz 한 채널에 고정. Brief에 한계로 적음                                                            | **확정**    |
-| 측정값이 작게 나올 수 있음           | 묶음 전송(A-MPDU)이나 40MHz 프레임을 다 못 들을 수 있어요                                                               | 20MHz 고정, v0.2에서 묶음 여부 기록, 안 되면 802.11g 모드로 다시 시험                                          | **시험 중** |
-| 정상과 비슷한 공격                   | 평소 쓰는 클라우드로 조금씩 보내면 송신량이 평소와 비슷해요                                                             | "원격 보기와 새 목적지는 버튼 승인" 고정 규칙. 못 막은 사례는 실험에 기록                                      | **확정**    |
-| 무엇을 승인하는지 헷갈림             | 버튼 하나가 모든 기기를 승인하고, "무엇을 승인하는지"는 Pi 화면이 보여 줘요. Pi가 장악되면 화면이 거짓말을 할 수 있어요 | 판사 박스에 기기별 LED를 달아 판사 칩이 직접 어느 기기인지 표시                                                | **제안**    |
-| 승인 피로                            | 버튼을 자주 누르게 하면 생각 없이 누르게 돼요(arXiv 2611.11571)                                                         | 버튼은 원격 보기, 새 목적지, 복구에만. 승인은 300초 유지                                                       | **확정**    |
-| 릴레이가 3.3V 신호로 안 풀릴 수 있음 | 5V 릴레이 모듈을 ESP32의 3.3V 핀으로 구동하면 꺼지지 않는 경우가 흔히 있어요                                            | 1주차에 켜기, 끄기를 먼저 확인. 안 되면 모듈의 JD-VCC 분리, 트랜지스터 추가, 3.3V용 릴레이로 교체              | **시험 중** |
-| Pi 5에서 LLM이 느릴 수 있음          | 작은 모델도 CPU만으로는 느릴 수 있어요                                                                                  | 판정 5초 안 되면 LLM 감사는 클라우드만, 기기 안은 숫자 감사관만                                                | **시험 중** |
-| 학습 데이터가 적음                   | 카메라 2대의 1주일 통신뿐이에요                                                                                         | 오토인코더와 비교, 시나리오 100개는 학습에서 제외                                                              | **확정**    |
-| 실험 수치는 카메라만                 | 다른 기기는 데모만 해요                                                                                                 | Brief와 영상에 분명히 밝힘                                                                                     | **확정**    |
-| 코드가 실제 보드에서 안 돌아봄       | 이 환경에서는 ESP32 컴파일러를 설치할 수 없어 문법만 확인했어요                                                         | 부품이 오면 README 순서대로 시험                                                                               | **시험 중** |
+The biggest risk is an attack where a compromised Pi changes the IoT network channel and blocks the judge chip's ears, because the Pi also acts as the hotspot (router). The Brief states the limits below without hiding them.
 
-엿듣기와 공격은 팀 소유 기기의 MAC과 팀 네트워크에서만 해요. 남의 기기에 접속하거나 남의 네트워크를 스캔하면 정보통신망법 위반이 될 수 있어요.
+| Limit or risk | Why it happens | Response | Status |
+|---|---|---|---|
+| Channel switching attack | If a compromised Pi changes the hotspot channel, the camera follows, and the judge chip listening on the fixed channel hears nothing | Device silence rule and router signal watch (see the judge chip section). More reliably, have a separate router, not the Pi, host the IoT network | **Proposed** |
+| Measures only 2.4 GHz, one channel | Limit of the ESP32-S3 radio | Fix the IoT network to one 2.4 GHz channel. State it as a limit in the Brief | **Decided** |
+| Measured values may come out low | It may not hear every aggregated (A-MPDU) or 40 MHz frame | Fix to 20 MHz, record aggregation in v0.2, test again in 802.11g mode if it fails | **Testing** |
+| Attacks that look normal | Sending little by little to a cloud service the device normally uses keeps the transmit rate close to normal | Fixed rule "remote viewing and new destinations need button approval". Unstopped cases are recorded in the experiment | **Decided** |
+| Confusion about what is being approved | One button approves every device, and "what is being approved" is shown on the Pi screen. If the Pi is taken over, the screen can lie | Per-device LEDs on the judge box so the judge chip itself shows which device | **Proposed** |
+| Approval fatigue | Making people press the button often makes them press without thinking (arXiv 2611.11571) | The button is only for remote viewing, new destinations, and restore. Approval lasts 300 seconds | **Decided** |
+| The relay may not release on a 3.3V signal | Driving a 5V relay module from the ESP32's 3.3V pin often fails to switch it off | In week 1, confirm on and off first. If it fails, separate the module's JD-VCC, add a transistor, or switch to a 3.3V relay | **Testing** |
+| The LLM may be slow on the Pi 5 | Even a small model can be slow on CPU alone | If one judgment does not finish in 5 seconds, LLM audit is cloud only, and on the device only the number auditor | **Testing** |
+| Little training data | Only one week of traffic from 2 cameras | Compare with the autoencoder, keep the 100 scenarios out of training | **Decided** |
+| Experiment numbers only for cameras | Other devices are demo only | State clearly in the Brief and the video | **Decided** |
+| The code has not run on a real board | The ESP32 compiler could not be installed in this environment, so only the syntax was checked | Test in README order when the parts arrive | **Testing** |
 
-## 검증 일정과 계획 B
+Listening and attacks are done only on the MACs of team-owned devices and the team network. Connecting to someone else's device or scanning someone else's network can violate Korea's Network Act (정보통신망법).
 
-1주차(12/7~13)에 위험 4가지를 확인하고 12/13에 계획 B로 갈지 정해요. 실험 숫자는 12/27에 확정하고, 공식 마감은 2027-01-08(금) 14:59 KST예요. 팀 목표는 1/7이에요.
+## Verification schedule and plan B
 
-<img src="media/tech-reference/media/image3.png" style="width:6in;height:2.90178in" alt="기술 검증과 제작 일정" />
+In week 1 (12/7 to 13), the 4 risks are checked, and on 12/13 the decision on plan B is made. Experiment numbers are fixed on 12/27, and the official deadline is Friday, 2027-01-08, 14:59 KST. The team target is 1/7.
 
-기술 검증과 제작 일정
+```mermaid
+gantt
+  title Week 1 results decide plan B on December 13 (dates in KST)
+  dateFormat YYYY-MM-DD
+  axisFormat %m/%d
+  Week 1, verify 4 risks           :w1, 2026-12-07, 2026-12-14
+  Plan B decision                  :milestone, m1, 2026-12-13, 0d
+  Week 2, module implementation    :w2, 2026-12-14, 2026-12-21
+  Week 3, integration, experiment  :w3, 2026-12-21, 2026-12-28
+  Experiment numbers final         :milestone, m2, 2026-12-27, 0d
+  Week 4, filming and finishing    :w4, 2026-12-28, 2027-01-04
+  Submission check and payment     :w5, 2027-01-04, 2027-01-08
+  Official deadline, afternoon     :milestone, m3, 2027-01-08, 0d
+```
 
-숫자 감사관은 카메라의 1주일 평소 통신을 학습하므로, 카메라가 도착한 날 바로 수집을 시작해야 3주차 실험에 맞출 수 있어요.
+The number auditor learns from one week of the cameras' normal traffic, so collection has to start the day the cameras arrive to be ready for the week 3 experiment.
 
-| 1주차 확인                              | 통과 기준                                                            | 안 되면 (계획 B)                                                                                                         |
-|-----------------------------------------|----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
-| 판사 칩의 전파 측정                     | 영상 보기 구간의 송신량이 대기 구간보다 뚜렷이 높게, 두 번 모두 보임 | 802.11g 모드로 다시 시험. 그래도 안 되면 판사 칩은 Pi가 보내는 숫자와 버튼만 믿고, "Pi 장악 대비"는 로드맵과 한계로 적음 |
-| 카메라 로컬 로그인, 2.4GHz              | 앱에서 카메라 계정을 만든 뒤 노트북에서 RTSP 로그인 성공             | 웹 관리 화면이 있는 다른 모델로 교환                                                                                     |
-| 판사 칩 잠금                            | 예비 보드에서 서명한 펌웨어만 부팅(ESP-IDF 빌드, development 모드)   | 데모 보드는 잠그지 않고 잠긴 예비 보드를 따로 보여 줌                                                                    |
-| Pi 5에서 감사 LLM 속도                  | Ollama로 Qwen3.5 0.8B 판정 1번이 5초 이내                            | LLM 감사는 클라우드만, 기기 안은 숫자 감사관만                                                                           |
-| 릴레이 3.3V 구동 (추가, **제안**)       | ESP32 핀으로 켜기와 끄기가 둘 다 됨                                  | JD-VCC 분리, 트랜지스터 추가, 3.3V용 릴레이로 교체                                                                       |
-| 대기 중 최소 프레임 수 (추가, **제안**) | 영상을 안 볼 때도 카메라 프레임이 꾸준히 보임                        | 기기 침묵 규칙 대신 공유기 신호 감시만 씁                                                                                |
+| Week 1 check | Pass criterion | If it fails (plan B) |
+|---|---|---|
+| Judge chip radio measurement | The transmit rate during video viewing is clearly higher than during idle, both times | Test again in 802.11g mode. If that also fails, the judge chip trusts only numbers from the Pi and the button, and "protection against a compromised Pi" goes into the roadmap and limits |
+| Camera local login, 2.4 GHz | After creating a camera account in the app, RTSP login from the laptop works | Exchange for another model with a web admin page |
+| Judge chip locking | On a spare board, only signed firmware boots (ESP-IDF build, development mode) | Leave the demo board unlocked and show a locked spare board separately |
+| Audit LLM speed on the Pi 5 | One Qwen3.5 0.8B judgment with Ollama within 5 seconds | LLM audit cloud only, on the device only the number auditor |
+| Relay 3.3V drive (added, **proposed**) | Both on and off work from an ESP32 pin | Separate JD-VCC, add a transistor, switch to a 3.3V relay |
+| Minimum frames while idle (added, **proposed**) | Camera frames keep showing even when no one is watching video | Use only the router signal watch instead of the device silence rule |
 
-## 미정 사항과 결정 대기
+## Open items awaiting decision
 
-기술 쪽에서 팀이 정해야 할 것은 아래 16가지예요. 정해지면 체크하고 해당 섹션의 상태를 바꿔요.
+On the technical side, the team has to decide these 15 items. Check each off when decided and change the status in its section.
 
-- [ ] 숫자 감사관 최종 이름
+- [ ] Final name of the number auditor
 
-- [ ] 행정 AI에 쓸 클라우드 LLM 회사와, 감사 B에 쓸 다른 회사
+- [ ] Cloud LLM company for the executive AI, and a different company for audit B
 
-- [ ] 숫자 감사관 입력 12개 확정 (데이터 수집 전에)
+- [ ] Fix the 12 number auditor inputs (before data collection)
 
-- [ ] 여러 감사의 의견을 합치는 규칙 (제안: 위험이면 CUT, 검토면 REQ)
+- [ ] Rule for combining several auditors' opinions (proposed: CUT for high risk, REQ for review)
 
-- [ ] ATECC608 쓰임새 (제안: 판사 칩 사건 기록에 서명)
+- [ ] Use of the ATECC608 (proposed: sign the judge chip's event records)
 
-- [ ] 기기 침묵 규칙과 공유기 신호 감시를 펌웨어 v0.2에 넣을지
+- [ ] Whether the device silence rule and router signal watch go into firmware v0.2
 
-- [ ] IoT 망을 Pi 핫스팟으로 둘지, 별도 공유기로 둘지
+- [ ] Whether the IoT network stays on the Pi hotspot or moves to a separate router
 
-- [ ] Pi 장악 조건을 실험에 넣을지
+- [ ] Whether the Pi takeover condition goes into the experiment
 
-- [ ] 장면 2 카메라: Tapo에 일부러 약한 계정을 만들지, 웹 관리 화면이 있는 모델을 더 살지
+- [ ] Scene 2 camera: deliberately create a weak account on the Tapo, or buy another model with a web admin page
 
-- [ ] 승인 버튼 색: 구매 리스트에는 예전 팔레트의 "사법 남색"이 적혀 있지만, 지금 디자인 시스템에서 사법은 무채색(흰색)이라 흰색 LED 버튼을 권해요
+- [ ] Approval button color: the purchase list still says the old palette's "judiciary navy", but in the current design system the judiciary is achromatic (white), so a white LED button is recommended
 
-- [ ] 화면 해상도와 마이크로 HDMI 케이블 필요 여부 (받은 뒤 확인)
+- [ ] Screen resolution and whether a micro HDMI cable is needed (check on arrival)
 
-- [ ] 판사 칩 펌웨어 업데이트 세부 절차 (잠금 시험 뒤)
+- [ ] Detailed judge chip firmware update procedure (after the locking test)
 
-- [ ] Home Assistant 설치 방식 (제안: Raspberry Pi OS 위 Docker로 Container)
+- [ ] Home Assistant install method (proposed: Container on Docker on Raspberry Pi OS)
 
-- [ ] 행정 AI에 노출할 기기 목록 (제안: 조명과 플러그만, 카메라 원격 보기와 전원 복구는 제외)
+- [ ] List of devices to expose to the executive AI (proposed: lights and plugs only, excluding remote camera viewing and power restore)
 
-- [ ] 일상 관리 장면의 기기: 구매 리스트에 Tapo 전구 2개와 플러그 1개가 들어갔어요. 가짜 감염 기기를 ESPHome 조명으로도 겸용할지만 남았어요
+- [ ] Devices for the everyday management scene: 2 Tapo bulbs and 1 plug are now in the purchase list. All that remains is whether the fake infected device doubles as an ESPHome light
 
-## 출처와 변경 기록
+## Sources and change log
 
-**변경 기록**
+**Change log**
 
-| 날짜       | 바뀐 점                                                                                                                                                                                                    |
-|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 2026-12-07 | 제작 계획의 구매 리스트 갱신을 반영함: ESP32-S3 4개(가짜 감염 기기 포함), 메인 브레인이 관리할 Tapo P100 플러그 1개와 L530E 전구 2개 추가, 합계 ₩690,590. 가짜 감염 기기 보드 구매 여부는 미정 사항에서 뺌 |
-| 2026-12-07 | CompAnIon을 "집 안 IoT를 전부 관리하는 메인 브레인, 브레인이 뚫려도 집은 안 뚫림"으로 정의(재민 결정). 행정 = Home Assistant + 행정 AI. 영상은 관리 장면을 먼저. 관리 기능은 독창성 주장에서 제외          |
-| 2026-12-07 | 처음부터 여러 저전압 IoT 기기를 다루는 구조로 하고 카메라로 검증하기로 함(재민 결정). 두 번째 데모 기기는 ESP32로 만든 USB 5V 가짜 감염 IoT 기기, 판사 칩이 끄는 대상에 220V 스마트 플러그는 쓰지 않음     |
-| 2026-12-07 | 첫 버전. 메모리, 수정 계획, 제작 계획, 펌웨어 v0.1, 구매 리스트, 독창성 검증 결과를 한 문서로 모음                                                                                                         |
+| Date | What changed |
+|---|---|
+| 2026-12-07 | Reflected the updated purchase list from the build plan: 4 ESP32-S3s (including the fake infected device), added 1 Tapo P100 plug and 2 L530E bulbs for the central brain to manage, total ₩690,590. Removed whether to buy a board for the fake infected device from the open items |
+| 2026-12-07 | Defined CompAnIon as "a central brain that manages every IoT device in the home; even if the brain is broken into, the home is not" (Jaemin's decision). Executive = Home Assistant + executive AI. The video shows the management scene first. Management features excluded from the originality claim |
+| 2026-12-07 | Decided to handle multiple low-voltage IoT devices from the start and to verify with cameras (Jaemin's decision). The second demo device is a USB 5V fake infected IoT device built from an ESP32, and 220V smart plugs are not used as targets the judge chip cuts |
+| 2026-12-07 | First version. Gathered memory, the revised plan, the build plan, firmware v0.1, the purchase list, and the novelty check results into one document |
 
-**프로젝트 문서와 파일**
+**Project documents and files**
 
-- [CompAnIon 수정 계획](https://claude.ai/artifact/4TYuZPxQ54ys439PaVN8eh): 문제, 삼권분립 구조, 실험, 비용
+- [CompAnIon revised plan](https://claude.ai/artifact/4TYuZPxQ54ys439PaVN8eh): problem, separation-of-powers structure, experiment, cost
 
-- [CompAnIon 시제품 제작 계획](https://claude.ai/artifact/7nuAUPsS5kbAjL8iZuESAd): 연결 구조, 1주차 위험 4가지, 주차 일정
+- [CompAnIon prototype build plan](https://claude.ai/artifact/7nuAUPsS5kbAjL8iZuESAd): connection structure, 4 week-1 risks, weekly schedule
 
-- [독창성 검증 결과](https://claude.ai/artifact/24acT9xTG47uLvZFXKNH92): 선행 기술 비교
+- [Novelty check results](https://claude.ai/artifact/24acT9xTG47uLvZFXKNH92): prior art comparison
 
-- [CompAnIon Design System](https://claude.ai/artifact/1tfMJ2geA3TjpLm2vmcteV): 색, 서체, 얼굴 심볼
+- [CompAnIon Design System](https://claude.ai/artifact/1tfMJ2geA3TjpLm2vmcteV): colors, fonts, face symbol
 
-- 판사 칩 README, judge_sniffer.ino, judge_bridge.py, log_serial.py
+- Judge chip README, judge_sniffer.ino, judge_bridge.py, log_serial.py
 
-- 구매 리스트 (2026-12-07 가격)
+- Purchase list (prices as of 2026-12-07)
 
-**외부 출처**
+**External sources**
 
 - [Espressif: ESP32 Secure Boot V2](https://docs.espressif.com/projects/esp-idf/en/v5.2/esp32/security/secure-boot-v2.html)
 
-- [PlatformIO 커뮤니티: ESP32-S3에서 Secure Boot와 Flash Encryption (Arduino 프레임워크 한계)](https://community.platformio.org/t/secure-boot-and-flash-encryption-on-esp32s3-wroom-1u-n16/47803/2)
+- [PlatformIO community: Secure Boot and Flash Encryption on ESP32-S3 (limits of the Arduino framework)](https://community.platformio.org/t/secure-boot-and-flash-encryption-on-esp32s3-wroom-1u-n16/47803/2)
 
-- [ESP-IDF wifi_pkt_rx_ctrl_t 구조체](https://sourcevu.sysprogs.com/espressif/esp-idf/symbols/wifi_pkt_rx_ctrl_t)
+- [ESP-IDF wifi_pkt_rx_ctrl_t structure](https://sourcevu.sysprogs.com/espressif/esp-idf/symbols/wifi_pkt_rx_ctrl_t)
 
-- [TP-Link: Tapo 카메라 RTSP/ONVIF 사용법](https://www.tp-link.com/us/support/faq/2680/?app=kasa)
+- [TP-Link: using RTSP/ONVIF on Tapo cameras](https://www.tp-link.com/us/support/faq/2680/?app=kasa)
 
 - [N-BaIoT (2018)](https://arxiv.org/abs/1805.03409), [Kitsune (NDSS 2018)](https://arxiv.org/abs/1802.09089)
 
-- [InsiderLLM: 3B 이하 소형 모델 추천](https://insiderllm.com/guides/best-models-under-3b-parameters/)
+- [InsiderLLM: recommended small models under 3B](https://insiderllm.com/guides/best-models-under-3b-parameters/)
 
-- 사건 근거(12만 대 해킹, KISA 모의해킹 등)와 나머지 선행 연구 링크는 수정 계획과 독창성 검증 문서의 출처를 따라요.
+- Evidence for the incidents (120,000 camera hack, KISA penetration test, and others) and links to the rest of the prior research follow the sources of the revised plan and the novelty check document.

@@ -1,148 +1,148 @@
-# CompAnIon 3D 프린트 파일 (시제품 v1, 2026-12-08)
+# CompAnIon 3D print files (prototype v1, 2026-12-08)
 
-본체(AI 코어 + 홀로그램 후드)와 판사 박스를 FDM 프린터로 뽑을 수 있게 나눈 파일입니다.
-모든 STL은 **이미 출력 방향으로 놓여 있고, 서포트 없이** 뽑히게 설계했습니다. 슬라이서에 그대로 넣으면 됩니다.
+The main unit (AI core + hologram hood) and the judge box, split into parts that print on an FDM printer.
+Every STL is **already placed in its print orientation and designed to print without supports**. Drop them into the slicer as is.
 
-- 출력판 180 × 180 mm 이상이면 됩니다 (가장 큰 부품: 본체 바닥 170 × 140 × 56, 후드 170 × 92 × 100).
-- 부품 치수는 구매 리스트의 실제 부품 도면에 맞췄습니다: Raspberry Pi 5(+액티브 쿨러), 5인치 HDMI LCD(B) 또는 5.5인치 AMOLED, USB 스피커 84 × 43 × 32, 4채널 릴레이, YD-ESP32-S3, 60 mm 버튼(SZH-LC043, M24 나사).
-- 그림: `previews/exploded.png`(분해도), `previews/print_layout.png`(출력판 배치).
+- A build plate of 180 × 180 mm or larger is enough (largest parts: main unit base 170 × 140 × 56, hood 170 × 92 × 100).
+- Part dimensions match the real part drawings from the purchase list: Raspberry Pi 5 (+ Active Cooler), 5-inch HDMI LCD (B) or 5.5-inch AMOLED, USB speaker 84 × 43 × 32, 4-channel relay, YD-ESP32-S3, 60 mm button (SZH-LC043, M24 thread).
+- Images: `previews/exploded.png` (exploded view), `previews/print_layout.png` (build plate layout).
 
-## 먼저 정할 것 두 가지
+## Two things to decide first
 
-1. **화면**: 5인치 LCD와 5.5인치 AMOLED 중 하나로 정해서, 상판을 그 화면용 **하나만** 뽑습니다.
-   `core_top_panel_LCD5.stl` 또는 `core_top_panel_AMOLED55.stl`. (`amoled_clip_x2.stl`은 AMOLED일 때만)
-2. **판사 박스 뒷면 판**: 둘 중 하나만 뽑습니다.
-   - `judge_io_plate_jacks.stl`: DC 패널 잭(DC-022B, 5.5 × 2.1) 6개 구멍 + 글자(IN A, IN B, 1~4). 가장 깔끔합니다.
-   - `judge_io_plate_slot.stl`: 긴 구멍 하나 + 케이블 타이 구멍. 지금 구매 리스트의 선 달린 DC 어댑터를 그대로 빼낼 때.
+1. **Screen**: choose either the 5-inch LCD or the 5.5-inch AMOLED, and print **only one** top panel, for that screen.
+   `core_top_panel_LCD5.stl` or `core_top_panel_AMOLED55.stl`. (`amoled_clip_x2.stl` only for AMOLED)
+2. **Judge box rear plate**: print only one of the two.
+   - `judge_io_plate_jacks.stl`: 6 holes for DC panel jacks (DC-022B, 5.5 × 2.1) + labels (IN A, IN B, 1 to 4). The cleanest option.
+   - `judge_io_plate_slot.stl`: one long slot + cable tie holes. For passing through the DC adapters with attached cables from the current purchase list as they are.
 
-## 출력할 부품
+## Parts to print
 
-| 파일 | 무엇 | 시간 | 필라멘트 |
+| File | What | Time | Filament |
 |---|---|---|---|
-| `fit_test_coupon.stl` | 맞춤 시험 조각 (**가장 먼저**) | 39분 | 10 g |
-| `core_port_test.stl` | Pi 자리만 잘라 낸 시험 조각 (선택, 본체 바닥 전에 Pi 포트 확인) | 1시간 29분 | 25 g |
-| `core_base.stl` | 본체 바닥 (Pi, 스피커, LED 들어감) | 10시간 56분 | 175 g |
-| `core_top_panel_AMOLED55.stl` 또는 `core_top_panel_LCD5.stl` | 상판 (화면 창) | 2시간 11분 / 2시간 20분 | 37 / 40 g |
-| `hood_shell.stl` | 홀로그램 후드 | 8시간 28분 | 143 g |
-| `hood_back_plate.stl` | 후드 뒤판 | 2시간 1분 | 38 g |
-| `judge_shell.stl` | 판사 박스 몸통 | 8시간 47분 | 141 g |
-| `judge_lid.stl` | 판사 박스 뚜껑 | 2시간 2분 | 35 g |
-| `judge_deck.stl` | ESP32-S3 + ATECC608 받침판 | 27분 | 7 g |
-| `judge_io_plate_jacks.stl` 또는 `judge_io_plate_slot.stl` | 판사 박스 뒷면 판 | 약 1시간 | 16~18 g |
-| `light_pipes_x5.stl` | LED 빛 창 5개 (투명이나 반투명 필라멘트) | 7분 | 1 g |
-| `amoled_clip_x2.stl` | AMOLED 고정 클립 2개 (AMOLED일 때만) | 4분 | 1 g |
+| `fit_test_coupon.stl` | Fit test piece (**print first**) | 39 min | 10 g |
+| `core_port_test.stl` | Test piece of just the Pi area (optional, checks the Pi ports before the main unit base) | 1 h 29 min | 25 g |
+| `core_base.stl` | Main unit base (holds the Pi, speaker, LEDs) | 10 h 56 min | 175 g |
+| `core_top_panel_AMOLED55.stl` or `core_top_panel_LCD5.stl` | Top panel (screen window) | 2 h 11 min / 2 h 20 min | 37 / 40 g |
+| `hood_shell.stl` | Hologram hood | 8 h 28 min | 143 g |
+| `hood_back_plate.stl` | Hood back plate | 2 h 1 min | 38 g |
+| `judge_shell.stl` | Judge box body | 8 h 47 min | 141 g |
+| `judge_lid.stl` | Judge box lid | 2 h 2 min | 35 g |
+| `judge_deck.stl` | ESP32-S3 + ATECC608 deck | 27 min | 7 g |
+| `judge_io_plate_jacks.stl` or `judge_io_plate_slot.stl` | Judge box rear plate | about 1 h | 16 to 18 g |
+| `light_pipes_x5.stl` | 5 LED light pipes (clear or translucent filament) | 7 min | 1 g |
+| `amoled_clip_x2.stl` | 2 AMOLED retaining clips (AMOLED only) | 4 min | 1 g |
 
-- **합계**: 본 부품 한 세트 약 36시간, 약 600 g. 시험 조각 2개까지 약 38시간, 630 g → PLA 1 kg 한 롤이면 됩니다.
-- 시간과 무게는 PrusaSlicer 2.7로 실제 슬라이싱한 값입니다. 설정: 노즐 0.4, 층 0.2 mm, 벽 3줄, 윗면 5층, 아랫면 4층, 채움 15% 자이로이드, 서포트 없음, 보통 속도(외벽 40, 내벽 60, 채움 100 mm/s). 뱀부랩 같은 고속 프린터는 대략 절반 시간입니다. 설정 파일: `scripts/pla_standard.ini`.
-- 재료: PLA 무광 검정 추천(디자인 시스템의 Noir). 빛 파이프만 투명하거나 반투명한 PLA나 PETG.
+- **Total**: one set of main parts takes about 36 hours and about 600 g. With the 2 test pieces, about 38 hours and 630 g → one 1 kg roll of PLA is enough.
+- Times and weights come from actually slicing in PrusaSlicer 2.7. Settings: 0.4 nozzle, 0.2 mm layers, 3 walls, 5 top layers, 4 bottom layers, 15% gyroid infill, no supports, normal speed (outer wall 40, inner wall 60, infill 100 mm/s). High-speed printers such as Bambu Lab take roughly half the time. Settings file: `scripts/pla_standard.ini`.
+- Material: matte black PLA recommended (Noir in the design system). Only the light pipes should be clear or translucent PLA or PETG.
 
-## 출력 요령
+## Printing tips
 
-- **돌리지 마세요.** 파일 방향 그대로가 서포트 없는 방향입니다.
-  - 상판과 판사 뚜껑은 겉면이 바닥(베드)에 닿게 뒤집혀 있습니다 → 겉면이 매끈하게 나옵니다.
-  - 후드는 앞면(창 있는 면)을 바닥에 대고 서서 뽑습니다. 높이가 100 mm라 **브림 5 mm**를 켜 주세요.
-  - 판사 뒷면 판은 글자 면이 위로 오게 놓여 있습니다.
-- **코끼리 발 보정**(Elephant foot compensation) 0.1~0.15 mm를 켜 주세요. 상판이 본체 벽 안에 0.3 mm 틈으로 들어가는 구조라 첫 층이 퍼지면 안 들어갈 수 있습니다.
-- 본체 뒷벽의 Pi 포트 창, 판사 박스 왼쪽 USB 구멍(28 mm) 위쪽은 브리지로 뽑힙니다. 슬라이서 기본 브리지 설정이면 됩니다.
+- **Do not rotate the parts.** The orientation in the file is the support-free orientation.
+  - The top panel and judge lid are flipped so their outer face touches the bed → the outer face comes out smooth.
+  - The hood prints standing on its front face (the side with the window). It is 100 mm tall, so turn on a **5 mm brim**.
+  - The judge rear plate lies with its label side up.
+- Turn on **elephant foot compensation** of 0.1 to 0.15 mm. The top panel fits inside the main unit walls with a 0.3 mm gap, so a spread first layer may keep it from fitting.
+- The top of the Pi port window in the main unit's back wall and of the USB hole (28 mm) on the left of the judge box print as bridges. The slicer's default bridge settings are fine.
 
-## 1단계: 시험 조각 먼저 (39분)
+## Step 1: test piece first (39 min)
 
-`fit_test_coupon.stl`로 아래를 실제 부품에 대 보세요.
+Hold `fit_test_coupon.stl` against the real parts to check the following.
 
-- 25.5 mm 구멍: 60 mm 버튼의 M24 나사가 들어가는지. 옆의 3.5 mm 구멍 2개(37.7 mm 간격)는 버튼 도면에 있는 고정 구멍 자리.
-- 8.2 mm 구멍: DC-022B 패널 잭.
-- 6 × 6 mm 네모 구멍: 빛 파이프가 끼워지는지.
-- 기둥 4개: M3 볼트가 2.7 mm 구멍에 직접 나사산을 내며 들어가는지, 3.4 mm는 그냥 통과하는지. M2.5는 2.2 mm(조임) / 2.9 mm(통과).
+- 25.5 mm hole: whether the 60 mm button's M24 thread goes in. The two 3.5 mm holes beside it (37.7 mm apart) are the locating holes from the button drawing.
+- 8.2 mm hole: the DC-022B panel jack.
+- 6 × 6 mm square hole: whether a light pipe fits.
+- 4 posts: whether an M3 bolt cuts its own thread into the 2.7 mm hole, and passes freely through 3.4 mm. For M2.5: 2.2 mm (tight) / 2.9 mm (clearance).
 
-너무 빡빡하거나 헐거우면 `scripts/companion_print.py` 맨 위 숫자(`M3_PILOT`, `M25_PILOT`, `FIT`, `BTN`의 `hole`)를 고쳐 다시 만들면 됩니다 (아래 "숫자 바꾸기").
+If the fit is too tight or too loose, edit the numbers at the top of `scripts/companion_print.py` (`M3_PILOT`, `M25_PILOT`, `FIT`, `hole` in `BTN`) and regenerate (see "Changing the numbers" below).
 
-Pi 5 포트 위치는 공식 도면 값이고 창 여유가 한쪽 0.6 mm라, 11시간짜리 본체 바닥을 뽑기 전에 `core_port_test.stl`(1시간 30분)로 Pi를 올려 보는 걸 권합니다.
+The Pi 5 port positions come from the official drawing, and the window clearance is 0.6 mm per side, so before printing the 11-hour main unit base it is recommended to test-fit the Pi on `core_port_test.stl` (1 h 30 min).
 
-## 2단계: 레이저 커팅 (DXF, 단위 mm)
+## Step 2: laser cutting (DXF, units in mm)
 
-| 파일 | 재료 | 비고 |
+| File | Material | Notes |
 |---|---|---|
-| `half_mirror_161x120_3mm.dxf` | 3 mm 하프미러(반투명 거울) 아크릴 | 네 모서리 6 mm 따기 포함. **따지 않으면 후드 안쪽 둥근 모서리에 걸려 안 들어갑니다.** |
-| `judge_window_80x68_2mm.dxf` | 2 mm 투명 아크릴 | 판사 박스 봉인 창. M2.5 구멍 4개(2.9 mm) |
+| `half_mirror_161x120_3mm.dxf` | 3 mm half-mirror (semi-transparent mirror) acrylic | Includes 6 mm corner cuts on all four corners. **Without the corner cuts it catches on the rounded inner corners of the hood and will not go in.** |
+| `judge_window_80x68_2mm.dxf` | 2 mm clear acrylic | Judge box seal window. 4 M2.5 holes (2.9 mm) |
 
-아크릴 레이저 재단 업체에 DXF를 그대로 보내면 됩니다 (선은 모두 자르는 선). 받침판 600 × 320은 배치가 아직 정해지지 않아 도면을 만들지 않았습니다. MDF나 포맥스를 재단하면 됩니다.
+Send the DXF files to an acrylic laser cutting service as they are (every line is a cut line). The 600 × 320 base plate has no drawing yet because its layout is not decided. Cut it from MDF or foam PVC board.
 
-## 따로 사야 하는 작은 부품 (구매 리스트에 없음)
+## Small parts to buy separately (not in the purchase list)
 
-| 부품 | 개수 | 어디에 |
+| Part | Qty | Where |
 |---|---|---|
-| M3 × 12 볼트 | 4 | 상판 → 본체 바닥 기둥 (바닥 아래에서 조임) |
-| M3 × 8 볼트 | 11 | 후드 → 상판 4, 후드 뒤판 4, 판사 받침판 3 |
-| M3 × 10 볼트 | 4 | 판사 뚜껑 |
-| M2.5 × 6 볼트 | 12 | Pi 4, 릴레이 4, LCD 4 (AMOLED면 8개) |
-| M2.5 × 8 볼트 | 2 | AMOLED 클립 (AMOLED일 때만) |
-| M2.5 × 10 볼트 | 4 | 봉인 창 아크릴 |
-| 원형 고무발 12 mm | 8 | 본체 4, 판사 박스 4 (바닥에 0.6 mm 홈 있음) |
-| 5 mm LED | 5 | 본체 3 (초록 행정, 보라 감사, 흰 사법), 판사 박스 2 (흰 CAMERA POWER, 빨강 BLOCKED). 구매 리스트에 있으면 생략 |
-| FPC HDMI 케이블 세트 (마이크로 HDMI ↔ 90도 HDMI A, 10~20 cm) | 1 | Pi → 화면. 화면 HDMI 단자 옆 공간이 좁아 일반 HDMI 플러그는 본체 벽에 닿습니다 |
-| 양면 폼테이프(VHB), 케이블 타이, 2 mm 스펀지 패드 | 조금 | 스피커, ATECC608, AMOLED 클립 아래 |
-| 검정 융지(플로킹 시트) | A5 한 장 | 후드 안쪽 (홀로그램이 또렷해짐) |
-| (선택) DC-022B 패널 잭 | 6 | `judge_io_plate_jacks`를 쓸 때 |
+| M3 × 12 bolt | 4 | Top panel → main unit base posts (tightened from under the base) |
+| M3 × 8 bolt | 11 | Hood → top panel 4, hood back plate 4, judge deck 3 |
+| M3 × 10 bolt | 4 | Judge lid |
+| M2.5 × 6 bolt | 12 | Pi 4, relay 4, LCD 4 (8 total with AMOLED) |
+| M2.5 × 8 bolt | 2 | AMOLED clips (AMOLED only) |
+| M2.5 × 10 bolt | 4 | Seal window acrylic |
+| 12 mm round rubber feet | 8 | Main unit 4, judge box 4 (0.6 mm recesses on the bottom) |
+| 5 mm LED | 5 | Main unit 3 (green executive, purple audit, white judiciary), judge box 2 (white CAMERA POWER, red BLOCKED). Skip if already in the purchase list |
+| FPC HDMI cable set (micro HDMI ↔ 90° HDMI A, 10 to 20 cm) | 1 | Pi → screen. Space beside the screen's HDMI port is tight, and a regular HDMI plug hits the main unit wall |
+| Double-sided foam tape (VHB), cable ties, 2 mm foam pads | a little | Speaker, ATECC608, under the AMOLED clips |
+| Black flocking sheet | one A5 sheet | Inside the hood (makes the hologram sharper) |
+| (Optional) DC-022B panel jack | 6 | When using `judge_io_plate_jacks` |
 
-볼트는 PLA 구멍에 직접 나사산을 내며 들어갑니다(셀프 태핑). 너무 세게 조이면 구멍이 뭉개지니 손으로 살짝만.
+The bolts cut their own threads into the PLA holes (self-tapping). Tightening too hard strips the holes, so tighten gently by hand.
 
-## 3단계: 조립 순서
+## Step 3: assembly order
 
-**본체**
+**Main unit**
 
-1. 본체 바닥에 고무발 4개.
-2. Pi 5(쿨러 단 상태)를 받침 위로 살짝 든 채 뒤로 밀어 포트가 뒷벽 창에 들어가게 한 뒤 내려놓고, M2.5 × 6 네 개.
-3. 스피커를 앞쪽 그릴 뒤에 폼테이프로.
-4. LED 3개를 앞벽 안쪽 홀더 구멍에 뒤에서 꽂고, 앞에서 빛 파이프 3개를 끼웁니다 (순간접착제 한 방울).
-5. 상판 아래에 화면:
-   - AMOLED: 네 모서리 가이드 안에 화면이 창 쪽으로 오게 놓고 VHB 테이프로 붙인 뒤, 클립 2개(구멍은 기둥 위, 긴 쪽은 화면 위, 사이에 스펀지)를 M2.5 × 8로.
-   - LCD: 귀 구멍 4개에 M2.5 × 6.
-6. 후드를 상판 위에 올리고, 상판 아래에서 M3 × 8 네 개로 후드 탭에 고정.
-7. 하프미러를 후드 뒤쪽 열린 곳으로 양옆 홈에 미끄러뜨려 넣습니다. 상판에 닿으면 멈춥니다. **거울 코팅 면이 아래 앞쪽(화면과 관객 쪽)**으로 가야 그림이 두 겹으로 안 보입니다.
-8. 후드 안쪽 벽과 천장에 검정 융지 (창과 홈은 피해서).
-9. 후드 뒤판을 뒤에서 M3 × 8 네 개로.
-10. 케이블(HDMI, 화면 전원, 스피커, LED)을 꽂고, 상판+후드 덩어리를 본체 바닥에 내려놓은 뒤 **바닥 아래 구멍 4개**로 M3 × 12. 나사가 겉에서 안 보입니다.
+1. 4 rubber feet on the main unit base.
+2. Hold the Pi 5 (with cooler attached) slightly above its standoffs, slide it back so the ports enter the back wall window, set it down, and fasten with four M2.5 × 6.
+3. Stick the speaker behind the front grille with foam tape.
+4. Insert the 3 LEDs from behind into the holder holes on the inside of the front wall, and push the 3 light pipes in from the front (a drop of super glue).
+5. Screen under the top panel:
+   - AMOLED: set the screen inside the four corner guides facing the window, stick it with VHB tape, then fasten the 2 clips (holes over the posts, long side over the screen, foam pad in between) with M2.5 × 8.
+   - LCD: M2.5 × 6 through the 4 ear holes.
+6. Set the hood on the top panel and fix it to the hood tabs from under the top panel with four M3 × 8.
+7. Slide the half mirror into the side grooves through the open back of the hood. It stops when it touches the top panel. **The mirror coating must face down and forward (toward the screen and the viewer)**, or the image appears doubled.
+8. Black flocking on the inner walls and ceiling of the hood (avoiding the window and grooves).
+9. Hood back plate from behind with four M3 × 8.
+10. Plug in the cables (HDMI, screen power, speaker, LEDs), lower the top panel + hood assembly onto the main unit base, and fasten with M3 × 12 through **the 4 holes in the bottom of the base**. The screws are not visible from outside.
 
-**판사 박스**
+**Judge box**
 
-1. 고무발 4개.
-2. 릴레이를 바닥 받침 4개에 M2.5 × 6.
-3. LED 2개(흰 CAMERA POWER 위, 빨강 BLOCKED 아래)와 빛 파이프 2개.
-4. ESP32-S3를 받침판에 핀이 아래로 가게 얹습니다 (양끝 턱 위, USB-C는 왼쪽). ATECC608은 0.6 mm 홈에 폼테이프 + 케이블 타이.
-5. 받침판을 기둥 3개에 M3 × 8. 아래로 내려가는 점퍼선은 릴레이 위 여유가 3 mm라 옆으로 눕혀 주세요.
-6. 뒷면 판에 잭이나 케이블을 먼저 단 뒤, 위에서 양옆 홈에 미끄러뜨려 넣습니다.
-7. 버튼을 뚜껑의 25.5 mm 구멍에 위에서 넣고 아래에서 너트.
-8. 봉인 창 아크릴을 뚜껑 위에 얹고 M2.5 × 10 네 개.
-9. 뚜껑을 M3 × 10 네 개로. ESP32 USB-C는 왼쪽 벽 구멍으로 꽂습니다 (PI LINK).
+1. 4 rubber feet.
+2. Relay on the 4 floor standoffs with M2.5 × 6.
+3. 2 LEDs (white CAMERA POWER on top, red BLOCKED below) and 2 light pipes.
+4. Set the ESP32-S3 on the deck with its pins facing down (on the ledges at both ends, USB-C on the left). The ATECC608 goes in the 0.6 mm recess with foam tape + a cable tie.
+5. Fasten the deck to the 3 posts with M3 × 8. There is only 3 mm of clearance above the relay, so lay the jumper wires that run down flat to the side.
+6. Mount the jacks or cables on the rear plate first, then slide it down into the side grooves from above.
+7. Insert the button into the lid's 25.5 mm hole from above and fasten the nut from below.
+8. Set the seal window acrylic on the lid and fasten with four M2.5 × 10.
+9. Lid with four M3 × 10. The ESP32's USB-C plugs in through the hole in the left wall (PI LINK).
 
-## 화면 소프트웨어 맞추기
+## Adjusting the screen software
 
-- 하프미러에 반사돼 보이므로 화면 그림은 **위아래만 뒤집어** 표시합니다.
-- AMOLED 상판은 화면이 후드 창 가운데에 옵니다.
-- LCD 상판은 HDMI 플러그 자리 때문에 화면 중심이 후드 창보다 **관객 기준 오른쪽으로 10 mm** 치우쳐 있습니다. 소프트웨어에서 얼굴을 왼쪽으로 10 mm(약 74 px) 옮겨 그리면 가운데로 보입니다. 방향은 화면을 켜서 확인하세요.
+- The picture is seen as a reflection in the half mirror, so show the screen image **flipped vertically only**.
+- With the AMOLED top panel, the screen sits in the middle of the hood window.
+- With the LCD top panel, the space for the HDMI plug shifts the screen center **10 mm to the viewer's right** of the hood window. Draw the face 10 mm (about 74 px) to the left in software and it will look centered. Check the direction with the screen turned on.
 
-## 컨셉 3D 모델과 달라진 점
+## Differences from the concept 3D model
 
-- 판사 박스 높이 55 → 62 mm(+뚜껑 3 mm). 버튼이 뚜껑 아래로 52 mm 내려오고, 그 아래 릴레이와 받침판이 들어가야 해서.
-- 본체 안 배치를 실제 부품 치수로 다시 잡았습니다. Pi 포트는 뒷벽, 화면 위치는 하프미러 계산으로 정함.
-- 앞면 LED 간격 20 mm (스피커와 안 겹치게). 앞면 글자 CompAnIon, EXECUTIVE, AUDIT, JUDICIARY는 0.6 mm 음각이라, 컨셉처럼 A와 I만 네온 그린(#2CFF05)으로 칠할 수 있습니다.
-- 판사 박스 표시등을 앞면 오른쪽(릴레이 반대편)으로, 봉인 창은 뚜껑 위에 얹는 방식으로 바꿨습니다 (홈에 넣으면 서포트가 필요해서).
+- Judge box height 55 → 62 mm (+ 3 mm lid). The button reaches 52 mm below the lid, and the relay and deck have to fit under it.
+- The layout inside the main unit was redone with real part dimensions. The Pi ports are at the back wall, and the screen position was set by the half-mirror calculation.
+- Front LED spacing 20 mm (to clear the speaker). The front labels CompAnIon, EXECUTIVE, AUDIT, JUDICIARY are engraved 0.6 mm deep, so as in the concept, only A and I can be painted neon green (#2CFF05).
+- The judge box indicator lights moved to the right of the front (opposite the relay), and the seal window now sits on top of the lid (a groove would need supports).
 
-## 확인하지 못한 것 (가정)
+## Not verified (assumptions)
 
-- LCD 모듈 두께: 상판 아래 받침 3.5 mm 가정. 화면이 창에 안 닿거나 너무 끼면 `LCD`의 `post_h`를 고칩니다.
-- LCD와 AMOLED의 표시 영역이 외곽의 가운데에 있다고 가정 (창 여유 1~1.5 mm).
-- ATECC608 보드 구멍 위치를 몰라 폼테이프 + 케이블 타이로 고정.
-- 버튼 마이크로스위치는 뚜껑 윗면에서 52.4 mm 아래까지 (바닥까지 10 mm 여유).
+- LCD module thickness: 3.5 mm standoffs under the top panel are assumed. If the screen does not reach the window or is too tight, change `post_h` in `LCD`.
+- The active areas of the LCD and AMOLED are assumed to be centered in their outlines (window clearance 1 to 1.5 mm).
+- The ATECC608 board's hole positions are unknown, so it is held with foam tape + a cable tie.
+- The button's microswitch reaches 52.4 mm below the top of the lid (10 mm clearance to the floor).
 
-## 숫자 바꾸기
+## Changing the numbers
 
-`scripts/companion_print.py`(CadQuery)가 원본입니다. 맨 위의 이름 붙은 숫자(벽 두께, 구멍 크기, 부품 위치)를 고치고 다시 실행하면 STL과 STEP이 새로 나옵니다.
+`scripts/companion_print.py` (CadQuery) is the source. Edit the named numbers at the top (wall thickness, hole sizes, part positions) and run it again to get new STL and STEP files.
 
 ```
 pip install cadquery==2.8.0
-python3 companion_print.py 출력폴더 fonts
-python3 make_dxf.py DXF폴더
+python3 companion_print.py <output folder> fonts
+python3 make_dxf.py <DXF folder>
 ```
 
-`fonts/`의 IBM Plex 서체가 있어야 음각 글자가 들어갑니다. `STEP/_assembly_lcd.step`, `_assembly_amoled.step`은 조립 상태라 Fusion, Onshape, FreeCAD에서 열어 보기 좋습니다.
+The IBM Plex fonts in `fonts/` are needed for the engraved labels. `STEP/_assembly_lcd.step` and `_assembly_amoled.step` are assembled, which makes them good for viewing in Fusion, Onshape, or FreeCAD.

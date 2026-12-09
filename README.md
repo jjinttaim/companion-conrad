@@ -51,11 +51,11 @@ It is a snapshot as of 2026-12-09 (KST), and it is **private** because the compe
 | [`website/3d-site/`](website/3d-site/) | 3D scrolling website. `site/` is the deployed files as is, `src/main.js` is the source, `tools/` holds build and check tools |
 | [`reports/`](reports/) | Status report PDF (2026-12-08, 11 A4 pages) with its source HTML, images, and fonts |
 | [`assets/`](assets/) | README logo and images. The logo can be regenerated with `assets/logo/make_logo.py` |
-| [`docs/`](docs/) | Snapshots of 6 planning documents (revised plan, technical reference, build plan, schedule tracker, Innovation Brief draft, novelty check). See [`docs/README.md`](docs/README.md) |
+| [`docs/`](docs/) | English translations of 6 planning documents (revised plan, technical reference, build plan, schedule tracker, Innovation Brief draft, novelty check), with the diagrams redrawn as Mermaid charts. See [`docs/README.md`](docs/README.md) |
 
 Some READMEs inside the folders mention the original working path (`/mnt/project-files/build/...`). In this repository the files sit in the same place, minus the leading `/mnt/project-files/`.
 
-Most documents inside the folders, and the planning documents in `docs/`, are written in Korean.
+The folder READMEs and the planning documents in `docs/` are in English. The code comes in two editions: [`build/companion-code-2026-12-09-en/`](build/companion-code-2026-12-09-en/) prints its output in English, and its documents are being translated to English; [`build/companion-code-2026-12-08/`](build/companion-code-2026-12-08/) is the previous Korean edition, kept as is for rollback. Code comments in the old judge chip v0.2 ([`build/judge-chip/`](build/judge-chip/)) are still in Korean.
 
 ## Two screens: original LCD and AMOLED version
 
@@ -85,7 +85,7 @@ The team has not yet decided whether to switch the screen from a 5-inch LCD to a
   - Live 3D website: https://claude.ai/artifact/HtENeRPDbJwGC1fL16HRs7
   - Design system: https://claude.ai/artifact/1tfMJ2geA3TjpLm2vmcteV
   - Website design canvas (flat mockups): https://claude.ai/artifact/CFLixt2Pf1XoZbuvsjNMiK
-  - The 6 documents in `docs/` are snapshots. The live originals, which keep changing, are linked in [`docs/README.md`](docs/README.md).
+  - The 6 documents in `docs/` are English snapshots. The live originals, which are in Korean and keep changing, are linked in [`docs/README.md`](docs/README.md).
 
 No file is over 100 MB, so Git LFS is not used. The largest files are the two assembly STEPs (about 8 MB each).
 

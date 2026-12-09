@@ -1,89 +1,89 @@
-# CompAnIon 판사 칩 v0.2: 1주차 전파 측정 시험
+# CompAnIon judge chip v0.2: week 1 radio measurement test
 
-이 폴더는 1주차 위험 검증 1번, "ESP32가 와이파이 전파만 듣고 카메라 송신량을 잴 수 있나"를 확인하는 데 씁니다.
-통과하면 이 코드가 그대로 판사 칩 펌웨어의 바탕이 됩니다.
+This folder is for week 1 risk check #1: "Can an ESP32 measure how much a camera transmits just by listening to Wi-Fi radio traffic?"
+If it passes, this code becomes the base of the judge chip firmware as is.
 
-- `judge_sniffer/judge_sniffer.ino`: 판사 칩 ESP32 펌웨어 (Arduino IDE). 카메라를 포함해 와이파이 IoT 기기 최대 8개를 지키고, 기기마다 기준값을 따로 둠
-- `fake_iot_device/fake_iot_device.ino`: 두 번째 데모 기기. 평소엔 스마트 플러그처럼 작게 보고하다가 버튼을 누르면 30초 동안 팀 노트북으로 대량 전송
-- `tools/log_serial.py`: 노트북이나 Pi에서 시리얼 출력을 CSV로 저장하고 그래프를 그림
+- `judge_sniffer/judge_sniffer.ino`: judge chip ESP32 firmware (Arduino IDE). Guards up to 8 Wi-Fi IoT devices, cameras included, with a separate threshold for each device
+- `fake_iot_device/fake_iot_device.ino`: the second demo device. Normally it reports small amounts like a smart plug, and when its button is pressed it sends a burst of data to the team laptop for 30 seconds
+- `tools/log_serial.py`: saves the serial output to CSV on a laptop or the Pi and draws a graph
 
-> 상태: Claude가 작성했고, 실제 ESP32 보드에서는 아직 돌려 보지 않았습니다. 이 컨테이너에서는 ESP32 컴파일러 설치가 막혀 있어 가짜 헤더로 문법만 확인했습니다. 첫 업로드에서 컴파일 오류가 나면 오류 메시지를 그대로 보내 주세요.
+> Status: written by Claude and not yet run on a real ESP32 board. Installing the ESP32 compiler was blocked in the container it was written in, so only the syntax was checked against stub headers. If the first upload gives a compile error, send the error message as is.
 
-## 준비물
+## What you need
 
-- ESP32-S3 개발 보드 1개, USB 케이블
-- 팀 소유 IP 카메라 1대 (2.4GHz로 연결)
-- 카메라가 붙을 공유기 또는 Pi 핫스팟 (채널을 고정할 수 있어야 함)
-- 측정 단계에서는 릴레이와 버튼이 없어도 됩니다. 보드의 BOOT 버튼이 승인 버튼 역할을 합니다.
+- 1 ESP32-S3 development board and a USB cable
+- 1 IP camera owned by the team (connected on 2.4 GHz)
+- The router or Pi hotspot the camera connects to (it must allow a fixed channel)
+- The relay and button are not needed for the measurement step. The board's BOOT button works as the approval button.
 
-## 1. Arduino IDE 설정
+## 1. Arduino IDE setup
 
-1. Arduino IDE 2를 설치합니다.
-2. 보드 관리자에서 "esp32 by Espressif Systems"를 설치합니다.
-3. 도구 > 보드에서 "ESP32S3 Dev Module"을 고릅니다. USB CDC On Boot를 Enabled로 두면 USB 시리얼로 출력이 나옵니다.
+1. Install Arduino IDE 2.
+2. In the Boards Manager, install "esp32 by Espressif Systems".
+3. Under Tools > Board, choose "ESP32S3 Dev Module". Set USB CDC On Boot to Enabled so output comes over USB serial.
 
-## 2. 설정값 바꾸기
+## 2. Change the settings
 
-`judge_sniffer.ino` 위쪽 "팀이 바꿀 설정"에서 세 가지를 바꿉니다.
+Change three things in the team settings section near the top of `judge_sniffer.ino`.
 
-| 설정 | 넣을 값 | 확인 방법 |
+| Setting | Value | How to find it |
 | --- | --- | --- |
-| `WIFI_CHANNEL` | IoT 네트워크의 2.4GHz 채널 (예: 6) | 공유기 관리 화면에서 채널을 "자동"이 아닌 숫자로 고정 |
-| `CAMERAS[]` | 기기 이름, 종류, MAC, 릴레이 핀, 기준값, 지속 시간 | 카메라 앱의 기기 정보, 공유기의 접속 기기 목록, 또는 같은 망의 Pi에서 `ip neigh` |
-| `GUARD_ENABLED` | 처음엔 `false` | 측정만 하고 끊지 않음 |
+| `WIFI_CHANNEL` | The 2.4 GHz channel of the IoT network (for example 6) | In the router admin page, fix the channel to a number instead of "Auto" |
+| `CAMERAS[]` | Device name, type, MAC, relay pin, threshold, sustain time | Device info in the camera app, the router's connected device list, or `ip neigh` on a Pi in the same network |
+| `GUARD_ENABLED` | `false` at first | Measure only, do not cut |
 
-공유기 설정에서 2.4GHz를 20MHz 폭으로 고정하는 것도 권합니다. ESP32가 40MHz 폭 프레임 일부를 못 들을 수 있습니다.
+It is also recommended to fix 2.4 GHz to 20 MHz width in the router settings. The ESP32 may miss some 40 MHz frames.
 
-## 3. 측정 시험 (약 10분)
+## 3. Measurement test (about 10 minutes)
 
-1. 펌웨어를 올리고 `python tools/log_serial.py --port <포트> --out week1_idle_stream.csv`를 실행합니다.
-2. 아래 순서대로 하고, 각 단계 시작 시각을 메모합니다.
-   - 0~2분: 아무것도 안 함 (대기)
-   - 2~4분: 휴대폰 앱으로 카메라 실시간 영상 보기
-   - 4~6분: 영상 끄기 (대기)
-   - 6~8분: 다시 영상 보기
-3. Ctrl+C로 끝내면 `week1_idle_stream.png` 그래프가 생깁니다.
+1. Upload the firmware and run `python tools/log_serial.py --port <port> --out week1_idle_stream.csv`.
+2. Follow the steps below and note the start time of each step.
+   - 0 to 2 min: do nothing (idle)
+   - 2 to 4 min: watch the camera's live video in the phone app
+   - 4 to 6 min: turn the video off (idle)
+   - 6 to 8 min: watch the video again
+3. Stop with Ctrl+C and a graph, `week1_idle_stream.png`, is created.
 
-**통과 기준:** 영상 보기 구간의 송신량(kB/s)이 대기 구간보다 뚜렷이 높게, 두 번 모두 보이면 통과입니다.
-그래프와 CSV를 이 스레드에 올려 주시면 같이 판정합니다.
+**Pass criterion:** the transmit rate (kB/s) in both video periods is clearly higher than in the idle periods.
+Share the graph and the CSV so the result can be judged together.
 
-## 4. 기준값 정하기와 차단 시험
+## 4. Setting thresholds and the cut test
 
-1. 그래프에서 대기 구간의 최댓값과 영상 구간의 평균값을 읽습니다.
-2. 그 기기의 `threshBps`를 두 값 사이(대기 최댓값의 약 2~3배, 영상 평균보다는 낮게)로 정합니다. 기기마다 따로 측정합니다.
-3. `GUARD_ENABLED = true`로 바꿔 다시 올리고, 릴레이를 연결합니다.
-4. 버튼을 누르지 않고 영상을 보면 `sustainSec`초 뒤에 릴레이가 카메라 전원을 끊어야 합니다.
-5. 버튼을 누르면 전원이 돌아오고 `APPROVE_SEC`초 동안 승인 상태가 됩니다.
+1. From the graph, read the maximum during idle and the average during video.
+2. Set that device's `threshBps` between the two (about 2 to 3 times the idle maximum, but below the video average). Measure each device separately.
+3. Change to `GUARD_ENABLED = true`, upload again, and connect the relay.
+4. Watch the video without pressing the button. After `sustainSec` seconds, the relay should cut the camera's power.
+5. Press the button, and power comes back with approval held for `APPROVE_SEC` seconds.
 
-## 배선 (차단 시험 단계)
+## Wiring (cut test step)
 
-- 릴레이 모듈: VCC → 5V, GND → GND, IN → GPIO 5
-- 카메라 전원: 카메라 어댑터의 저전압 쪽(5V USB 선 또는 12V DC 선)의 + 선 하나를 릴레이 COM과 NO 단자 사이에 연결합니다.
-  NO에 연결하면 ESP32 전원이 꺼질 때 카메라도 꺼집니다 (판사 칩이 없으면 카메라도 못 켜는 안전한 쪽).
-- 220V 콘센트 쪽은 절대 자르거나 연결하지 않습니다.
-- 외부 버튼을 달 때: 한쪽 → GPIO 0 (또는 다른 핀으로 바꾸고 `BUTTON_PIN` 수정), 다른 쪽 → GND. LED는 330Ω 저항을 거쳐 GPIO 2.
+- Relay module: VCC to 5V, GND to GND, IN to GPIO 5
+- Camera power: connect one + wire on the low-voltage side of the camera adapter (the 5V USB cable or the 12V DC cable) between the relay's COM and NO terminals.
+  With NO, the camera turns off when the ESP32 loses power (the safe side: no judge chip, no camera).
+- Never cut or connect anything on the 220V outlet side.
+- For an external button: one side to GPIO 0 (or another pin, then change `BUTTON_PIN`), the other side to GND. The LED goes to GPIO 2 through a 330 Ω resistor.
 
-## 설계상 중요한 점
+## Design points that matter
 
-- Pi는 USB 시리얼로 `CUT`(끊어 줘)과 `REQ`(승인 요청)만 보낼 수 있습니다. 승인과 복구 명령은 펌웨어에 아예 없고 버튼으로만 됩니다. Pi가 장악돼도 판사 칩을 더 위험한 쪽으로 움직일 수 없게 하기 위해서입니다.
-- 카메라 → 공유기 방향(업로드) 프레임만 셉니다. 재전송 프레임도 함께 세지므로 값은 실제 데이터보다 조금 큽니다.
+- Over USB serial, the Pi can only send `CUT` (please cut) and `REQ` (approval request). Approve and restore commands do not exist in the firmware at all; they happen only with the button. This is so that even a compromised Pi cannot move the judge chip in a more dangerous direction.
+- Only camera-to-router (upload) frames are counted. Retransmitted frames are counted too, so the number is a little higher than the real data.
 
-## 아직 모르는 것 (시험으로 확인)
+## Still unknown (to be checked by testing)
 
-- ESP32가 묶음 전송(A-MPDU) 프레임을 하나하나 다 보고하는지는 확인하지 못했습니다. 일부만 보고한다면 절대값은 작게 나오지만 대기와 영상의 차이는 보일 수 있습니다. 차이도 안 보이면 공유기를 802.11g 모드(묶음 전송 없음)로 바꿔 다시 시험하고, 그래도 안 되면 계획 B로 갑니다.
-- 2.4GHz만 들을 수 있고, 한 번에 한 채널만 듣습니다. 이 점은 Brief에 한계로 적습니다.
-- 공격, 측정은 팀 소유 기기와 팀 네트워크에서만 합니다.
+- Whether the ESP32 reports every frame of an aggregated transmission (A-MPDU) has not been confirmed. If it reports only some, the absolute value will be low, but the difference between idle and video may still show. If no difference shows, switch the router to 802.11g mode (no aggregation) and test again. If that also fails, go to plan B.
+- It can only listen on 2.4 GHz, one channel at a time. This goes into the Brief as a limitation.
+- Attacks and measurements are done only on team-owned devices and the team network.
 
-## Pi와 연결 시험 (`tools/judge_bridge.py`)
+## Pi connection test (`tools/judge_bridge.py`)
 
-판사 칩을 Pi에 USB로 꽂고 `python tools/judge_bridge.py --port /dev/ttyACM0 --request living`을 실행하면 버튼 LED가 천천히 깜빡입니다. 30초 안에 버튼을 누르면 `approved_by_button`, 안 누르면 `approval_timeout`이 찍히면 정상입니다. `--cut living`은 바로 전원을 끊고, 버튼을 눌러야만 돌아옵니다.
+Plug the judge chip into the Pi over USB and run `python tools/judge_bridge.py --port /dev/ttyACM0 --request living`. The button LED blinks slowly. Pressing the button within 30 seconds should print `approved_by_button`, and not pressing it should print `approval_timeout`. `--cut living` cuts power right away, and only the button brings it back.
 
-## 두 번째 기기: 가짜 감염 IoT 기기
+## Second device: fake infected IoT device
 
-설계는 모든 와이파이 IoT 기기를 대상으로 하고, 숫자로 된 증명은 카메라로 합니다. 이 기기는 "카메라가 아닌 기기도 같은 방식으로 막힌다"를 보여 주는 장면용입니다.
+The design covers every Wi-Fi IoT device, and the numerical proof is done with the camera. This device is for the scene that shows "devices other than cameras are blocked the same way".
 
-1. 예비 ESP32에 `fake_iot_device.ino`를 올리고, 와이파이 이름, 비밀번호, 팀 노트북 주소를 바꿉니다.
-2. 시리얼에 찍힌 MAC을 판사 칩 기기 목록의 `fakeplug` 줄에 넣습니다. 전원은 릴레이 2번 채널(GPIO 6)을 거쳐 USB 5V로 줍니다.
-3. 평소 송신량을 2분 재서 `threshBps`를 정한 뒤, BOOT 버튼을 누르면 판사 칩이 몇 초 안에 전원을 끊어야 합니다.
+1. Upload `fake_iot_device.ino` to a spare ESP32 and change the Wi-Fi name, password, and team laptop address.
+2. Put the MAC printed on serial into the `fakeplug` line of the judge chip's device list. Power it from USB 5V through relay channel 2 (GPIO 6).
+3. Measure the normal transmit rate for 2 minutes and set `threshBps`. Then press the BOOT button, and the judge chip should cut its power within a few seconds.
 
-받는 쪽 노트북에서는 아무것도 실행하지 않아도 됩니다 (UDP라 받는 프로그램이 없어도 전파는 나갑니다).
+Nothing needs to run on the receiving laptop (it is UDP, so the radio traffic goes out even with no receiving program).

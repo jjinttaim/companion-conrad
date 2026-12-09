@@ -1,307 +1,331 @@
-# CompAnIon 수정 계획: 수상작 패턴 반영
+# CompAnIon revised plan: applying the patterns of past winners
 
-Dec 6, 2026 · @심재민
+Dec 6, 2026, Jaemin Shim
 
-## 수정 요약
+> English translation of the planning document snapshot (2026-12-09 KST). The live original is in Korean. The diagrams were redrawn in English as Mermaid charts. Amounts in won (₩) use the plan's assumed rate of ₩1,400 per US dollar.
 
-CompAnIon이 푸는 문제는 **"집 안 카메라가 쉬운 비밀번호로 뚫리고, 주인은 모른다"**이고, 해법은 집의 IoT를 관리하면서 서로를 견제하는 **'삼권분립 AI'**입니다. 2025년 11월 IP 카메라 12만여 대 해킹처럼 지금 실제로 일어나는 피해에서 출발합니다. 사이버보안 부문 수상작 7개 중 6개가 하드웨어였으므로, 최종 판단은 별도 칩과 물리 버튼이 맡는 실물 기기로 만듭니다.
+## Summary of changes
 
-- **문제:** 실제 보고된 피해(IP 카메라 12만여 대, 월패드 약 40만 가구)가 중심입니다. 보고된 피해가 없는 TV 음성 공격 같은 시나리오는 주제에서 뺍니다.
+The problem CompAnIon solves is **"cameras inside the home get broken into through easy passwords, and the owners never know"**, and the solution is a **"separation-of-powers AI"** that manages the home's IoT while its parts check each other. It starts from harm that is happening right now, such as the hacking of about 120,000 IP cameras in November 2025. Six of the seven winners in the cybersecurity category were hardware, so it is built as a physical device where a separate chip and a physical button make the final decision.
 
-- **해법:** 행정(중심 AI), 감사(서브 AI 2개), 사법(규칙 칩과 사람)으로 권한을 나눕니다.
+- **Problem:** centered on real reported harm (about 120,000 IP cameras, about 400,000 households' wall pads). Scenarios with no reported harm, such as voice attacks through a TV, are dropped from the topic.
 
-- **범위:** 1순위 보호 대상은 집 안을 비추는 카메라(IP 카메라, 월패드)입니다. 루틴 학습, PC 제어, 캐릭터 마켓은 로드맵입니다.
+- **Solution:** authority is split into executive (central AI), audit (2 sub AIs), and judiciary (a rule chip and a person).
 
-- **Lean Canvas와의 관계:** 팀 이름, 혁신 이름, 카테고리는 유지합니다. Brief의 Validation/Progress에 "조사 후 문제를 좁혔다"고 설명합니다.
+- **Scope:** the first thing to protect is cameras that look into the home (IP cameras, wall pads). Routine learning, PC control, and a character market are roadmap items.
 
-## 수상작 패턴을 CompAnIon에 적용하기
+- **Relation to the Lean Canvas:** the team name, innovation name, and category stay the same. The Brief's Validation/Progress section explains that "the problem was narrowed after research".
 
-새 방향은 다섯 가지 패턴을 모두 채웁니다. 가장 약했던 '숫자 하나로 요약되는 문제'는 12만 대로 해결됐습니다.
+## Applying the winners' patterns to CompAnIon
 
-| 수상작 패턴               | 수상작 예시                                              | CompAnIon 적용                                                                                           |
-|---------------------------|----------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
-| 숫자 하나로 요약되는 문제 | SoberRide: 음주운전 사망 연 13,000명 이상                | IP 카메라 12만여 대 해킹 (2025년 11월 검거)                                                              |
-| 기존 기술의 새 용도       | WiFind: WiFi 신호 교란으로 잔해 속 생존자 탐지           | 정부의 권력 분립 원리를 AI에 적용: 서로 다른 AI가 서로를 감시하고, 최종 판단은 잠긴 판사 칩과 사람이 함  |
-| 손에 잡히는 실물          | 수상작 7개 중 6개가 하드웨어                             | 캐릭터 화면 기기(Raspberry Pi), 판사 칩(ESP32), 물리 승인 버튼, 실제 IP 카메라로 시연                    |
-| 검증의 흔적               | SoberRide: 설문 800명 이상, 자동차·보험사 논의, 특허출원 | 팀 소유 카메라 모의 공격 실험, 설문 100~200명, 보안 전문가 인용, 선행 기술 조사, 특허 임시출원 검토      |
-| 왜 지금인가               | SoberRide: 신차 음주운전 방지 의무화 법안                | 2026년 11월 모의 해킹에서 10개 제품 모두 취약, 정부의 보안인증 카메라 의무화 추진, 상시 AI 에이전트 확산 |
+The new direction fills all five patterns. The weakest one, "a problem summed up in one number", is now solved by 120,000 cameras.
 
-## 문제: 집 안 카메라는 뚫려도 주인이 모른다
+| Winners' pattern | Winner example | How CompAnIon applies it |
+|---|---|---|
+| A problem summed up in one number | SoberRide: more than 13,000 drunk driving deaths a year | About 120,000 IP cameras hacked (arrests in November 2025) |
+| A new use for existing technology | WiFind: finding survivors under rubble through Wi-Fi signal disturbance | The government principle of separation of powers applied to AI: different AIs watch each other, and the final decision is made by a locked judge chip and a person |
+| Something you can hold | 6 of 7 winners were hardware | Demonstrated with a character screen device (Raspberry Pi), a judge chip (ESP32), a physical approval button, and real IP cameras |
+| Traces of validation | SoberRide: survey of 800+ people, talks with car and insurance companies, patent filing | Simulated attack experiments on team-owned cameras, survey of 100 to 200 people, security expert quotes, prior art search, considering a provisional patent |
+| Why now | SoberRide: a bill mandating drunk driving prevention in new cars | In a November 2026 penetration test all 10 products were vulnerable, the government is pushing mandatory security-certified cameras, always-on AI agents are spreading |
 
-집 안을 비추는 카메라는 쉬운 비밀번호와 허술한 네트워크 때문에 대규모로 뚫리고 있고, 피해자 대부분은 자신이 피해자인 줄 모릅니다. 대표 숫자는 **12만 대**입니다.
+## Problem: when a camera inside the home is hacked, the owner does not know
 
-| 시기        | 사건                                                                                                                                                                                     | 원인                                                                  |
-|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| 2026년 11월 | [소비자원·KISA 모의 해킹](https://www.ytn.co.kr/_ln/0102_202611121919463127): 국내 점유율 70% 제품군 10개 모두 보안 설정 취약                                                            | 다른 사용자의 카메라 영상 열람, 같은 와이파이의 다른 카메라 접근 가능 |
-| 2025년 11월 | [IP 카메라 12만여 대 해킹](https://www.segye.com/newsView/20251130504278): 불법 촬영물 1,193개 제작·해외 판매, 4명 검거                                                                  | 같은 글자 반복, 연속 숫자 같은 단순한 비밀번호                        |
-| 2023년      | [미국 Ring 카메라](https://consumer.ftc.gov/consumer-alerts/2023/05/rings-privacy-failures-led-spying-and-harassment-through-home-security-cameras): 해커의 카메라 탈취·괴롭힘, FTC 합의 | 약한 보안과 내부 접근 통제 부족                                       |
-| 2021년      | [아파트 약 40만 가구 월패드 카메라 해킹](https://www.mt.co.kr/tech/2022/12/24/2022122313245782248) (2022년 검거)                                                                         | 단지 중앙 서버 보안 취약, 세대 간 네트워크 분리 없음, 기본 비밀번호   |
+Cameras that look into homes are being broken into at scale through easy passwords and weak networks, and most victims do not know they are victims. The headline number is **120,000 cameras**.
 
-이야기의 축은 지금의 피해입니다. "IoT 기기가 늘수록 더 잦아진다"는 시장성과 '왜 지금인가'의 근거로 뒤에 씁니다.
+| When | Incident | Cause |
+|---|---|---|
+| Nov 2026 | [Korea Consumer Agency and KISA penetration test](https://www.ytn.co.kr/_ln/0102_202611121919463127): all 10 products from product lines with 70% domestic market share had weak security settings | Other users' camera video could be viewed, other cameras on the same Wi-Fi could be accessed |
+| Nov 2025 | [About 120,000 IP cameras hacked](https://www.segye.com/newsView/20251130504278): 1,193 illegal videos made and sold abroad, 4 people arrested | Simple passwords such as repeated characters and consecutive numbers |
+| 2023 | [Ring cameras in the US](https://consumer.ftc.gov/consumer-alerts/2023/05/rings-privacy-failures-led-spying-and-harassment-through-home-security-cameras): hackers took over cameras and harassed people, FTC settlement | Weak security and lack of internal access control |
+| 2021 | [Wall pad cameras in about 400,000 apartment households hacked](https://www.mt.co.kr/tech/2022/12/24/2022122313245782248) (arrests in 2022) | Weak security on the complex's central server, no network separation between households, default passwords |
 
-**주 고객:** 집에 IP 카메라나 월패드가 있는 가정입니다. 특히 반려동물, 아이, 노인을 보려고 실내 카메라를 단 집과 1인 가구가 여기에 해당합니다. 얼리어답터는 Lean Canvas대로 한·미 스마트홈·데스크 셋업 커뮤니티입니다.
+The story is anchored on harm happening now. "It happens more often as IoT devices multiply" comes later, as support for the market and for "why now".
 
-## 해법: 삼권분립 AI
+**Main customers:** households with IP cameras or wall pads. This especially means homes that installed indoor cameras to watch pets, children, or older family members, and people living alone. Early adopters, as in the Lean Canvas, are smart home and desk setup communities in Korea and the US.
 
-CompAnIon은 권한을 세 개로 나눕니다. 중심 AI가 일하고, 서브 AI가 감시하고, 잠긴 판사 칩과 사람이 최종 판단합니다. "그 AI 관리자가 해킹당하면?"이라는 질문에 대한 답이 곧 혁신입니다.
+## Solution: separation-of-powers AI
 
-<img src="media/plan-revised/media/image1.png" style="width:6in;height:3.66071in" alt="삼권분립 AI 구조 · 행정, 감사, 사법" />
+CompAnIon splits authority into three. The central AI works, the sub AIs watch, and a locked judge chip and a person make the final decision. The answer to "what if that AI manager is hacked?" is the innovation itself.
 
-삼권분립 AI 구조 · 행정, 감사, 사법
+```mermaid
+flowchart LR
+  U["User and messages<br/>voice, app, messenger"] -- "request" --> EX["Executive: central AI<br/>checks and manages devices<br/>Raspberry Pi 5"]
+  EX -- "review" --> JU["Judiciary: judge chip<br/>decides by fixed rules<br/>ESP32 + secure chip"]
+  BTN["User's physical button<br/>approves when risky or disputed"] -- "approval" --> JU
+  JU -- "execute" --> IOT["IoT devices<br/>IP camera, wall pad<br/>door lock, plug"]
+  subgraph AUD["Audit: 2 sub AIs, rotated at random"]
+    A["Audit AI A<br/>small AI on the device"]
+    B["Audit AI B<br/>cloud AI from another company"]
+  end
+  EX -. "action log" .-> AUD
+  IOT -. "traffic log" .-> AUD
+  AUD -- "objection" --> JU
+```
 
-모든 명령은 판사 칩을 거쳐야 기기에 닿고, 감사 AI의 이의나 위험한 요청은 사용자의 버튼으로 결정됩니다.
+*Even if the AI is hacked, the final decision is made by a chip that cannot be changed and by a person. The audit AIs never see the original messages, only actions and traffic, so attacks hidden in messages cannot reach them.*
 
-| 권력 | 담당                                                                                                                                  | 하드웨어                                | 보는 정보                                                                                                                       | 할 수 있는 일                            |
-|------|---------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|------------------------------------------|
-| 행정 | 중심 AI (클라우드 LLM)                                                                                                                | Raspberry Pi 5                          | 사용자 말, 앱, 메신저, 기기 상태                                                                                                | 기기 점검, 비밀번호 변경 안내, 행동 요청 |
-| 감사 | 숫자 감사관(직접 학습한 작은 신경망, 항상 켜짐)과 LLM 감사 2개(기기 안 Qwen3.5 소형 모델, 다른 회사 클라우드 모델), LLM은 무작위 교대 | Raspberry Pi (별도 프로세스, 읽기 전용) | 숫자 감사관은 숫자로 된 통신 통계만, LLM 감사는 행동 기록과 미리 정한 항목만 (메시지 원문과 도메인 이름 같은 자유 글자는 못 봄) | 이의 제기, 경보                          |
-| 사법 | 고정 규칙 + 사용자                                                                                                                    | ESP32, 보안칩(ATECC608), 물리 버튼      | 행동 요청과 감사 의견                                                                                                           | 차단, 승인, 기기 격리                    |
+Every command has to pass through the judge chip to reach a device, and an objection from an audit AI or a risky request is decided by the user's button.
 
-**설계 원칙 세 가지**
+| Power | Who | Hardware | What it sees | What it can do |
+|---|---|---|---|---|
+| Executive | Central AI (cloud LLM) | Raspberry Pi 5 | User's words, app, messenger, device status | Check devices, guide password changes, request actions |
+| Audit | Number auditor (a small neural network trained by the team, always on) and 2 LLM auditors (a small Qwen3.5 model on the device, a cloud model from another company), with the LLMs rotated at random | Raspberry Pi (separate process, read only) | The number auditor sees only numeric traffic statistics, the LLM auditors only action logs and predefined fields (no free text such as original messages or domain names) | Raise objections, alarms |
+| Judiciary | Fixed rules + user | ESP32, secure chip (ATECC608), physical button | Action requests and audit opinions | Block, approve, isolate devices |
 
-1.  **보는 정보를 나누기:** 감사 AI는 메시지를 보지 않고 행동과 통신만 봅니다. 메시지에 숨긴 공격이 감사 AI에 닿지 않는 이유는 모델이 달라서가 아니라 보는 정보가 달라서입니다. 다른 계열 모델로 감시해도 탐지가 좋아지지 않았다는 연구가 있습니다(arXiv 2608.16190). 가장 확실한 구현은 숫자만 입력받는 숫자 감사관입니다. LLM 감사에도 도메인 이름이나 기기 이름처럼 공격자가 정할 수 있는 글자는 넣지 않고, 숫자와 미리 정한 항목만 넣습니다.
+**Design principles**
 
-2.  **최종 판사는 규칙과 사람:** AI는 말로 설득당할 수 있지만 고정 규칙은 그렇지 않습니다. 위험한 일이나 AI끼리 의견이 갈리면 사용자가 버튼으로 결정합니다.
+1.  **Split what each part sees:** the audit AIs do not see messages, only actions and traffic. The reason an attack hidden in a message cannot reach them is not that the model is different, but that what they see is different. There is research showing that watching with a model from a different family did not improve detection (arXiv 2608.16190). The most reliable implementation is the number auditor, which takes only numbers. The LLM auditors are also never given text an attacker can choose, such as domain names or device names, only numbers and predefined fields.
 
-3.  **판사 칩은 잠가서 씀:** ESP32도 원래는 다시 쓸 수 있는 칩입니다. [Secure Boot](https://docs.espressif.com/projects/esp-idf/en/v5.2/esp32/security/secure-boot-v2.html)와 Flash Encryption을 켜고, 펌웨어 업데이트는 USB와 물리 버튼으로만 받습니다. 이 설정은 칩에 영구히 새겨져 되돌릴 수 없으므로 개발 중에는 development 모드와 예비 보드로 시험합니다. 이것은 표준 설계라 독창성 주장이 아니라 '판사 칩을 어떻게 지키나'에 대한 답입니다. 보안칩(ATECC608)의 키는 밖으로 꺼낼 수 없습니다.
+2.  **The final judge is rules and a person:** an AI can be talked into things, but fixed rules cannot. For risky actions, or when the AIs disagree, the user decides with the button.
 
-4.  **라즈베리파이가 통째로 장악돼도:** 같은 Pi 안에서 프로세스만 나누면, Pi가 장악될 때 그 안의 감사 AI도 같이 무너집니다. 그래서 판사는 AI가 주는 정보를 믿지 않고 공중의 전파를 직접 잽니다. 판사 칩이 와이파이 전파를 직접 들어 카메라가 내보내는 데이터 양을 따로 잽니다(ESP32 promiscuous 모드, 팀 기기 MAC만). 암호화돼 있어도 양과 시간은 보이므로, 승인 없는 대량 송신이 생기면 Pi와 상관없이 전원을 끕니다. 측정 원리 자체는 HoMonit(CCS 2018), ACSAC 2022 연구 등에서 이미 검증됐지만, 이 연구들은 모두 탐지와 알림까지만 했습니다. 구현할 때 주의할 점이 있습니다. ESP32는 2.4GHz만 들을 수 있으므로 데모 카메라를 2.4GHz에 두고 이를 한계로 적습니다. 한 번에 한 채널만 들으므로 IoT 네트워크 채널을 고정합니다. 아직 시험하지 않은 방법이라 1주차에 가능 여부를 먼저 확인합니다.
+3.  **The judge chip is locked:** an ESP32 is normally a rewritable chip. [Secure Boot](https://docs.espressif.com/projects/esp-idf/en/v5.2/esp32/security/secure-boot-v2.html) and Flash Encryption are turned on, and firmware updates are accepted only over USB with the physical button. These settings are burned into the chip permanently and cannot be undone, so during development they are tested in development mode on a spare board. This is a standard design, so it is not an originality claim but the answer to "how is the judge chip protected?". The key in the secure chip (ATECC608) cannot be extracted.
 
-**직접 만드는 감시 모델: 숫자 감사관(가칭)**
+4.  **Even if the Raspberry Pi is taken over completely:** if processes are only separated inside the same Pi, the audit AI inside it falls along with the Pi. So the judge does not trust information from the AI and measures the radio waves in the air directly. The judge chip listens to Wi-Fi radio traffic itself and separately measures how much data the camera sends (ESP32 promiscuous mode, team device MACs only). Even when the traffic is encrypted, its amount and timing are visible, so when an unapproved bulk transmission appears, power is cut regardless of the Pi. The measurement principle itself has already been shown in research such as HoMonit (CCS 2018) and ACSAC 2022, but all of those studies stopped at detection and alerts. There are implementation points to watch. The ESP32 hears only 2.4 GHz, so the demo camera stays on 2.4 GHz and this is written down as a limitation. It hears one channel at a time, so the IoT network's channel is fixed. The method has not been tested yet, so whether it works is checked first, in week 1.
 
-숫자 감사관은 팀이 직접 설계하고 학습시키는 작은 신경망입니다. 받은 제안서의 'Sentinel'과 같은 모델인데, Microsoft Sentinel 등과 이름이 겹쳐 가칭으로 바꿨습니다. 최종 이름은 팀이 정하세요. 외부 송신량, 수신량, 연결 수, 새 목적지 수, 평소 대비 차이, 연결 빈도, 시간대, 기기 종류, 사용자 승인 여부 같은 숫자만 받아 위험도를 냅니다. 글자를 입력받지 않으므로 메시지에 숨긴 명령이 구조적으로 닿을 수 없습니다.
+**A monitoring model built by the team: the number auditor (working name)**
 
-| 항목        | 내용                                                                                                                         |
-|-------------|------------------------------------------------------------------------------------------------------------------------------|
-| 구조        | 입력 12개, 은닉층 32개와 16개, 출력 3개(정상, 검토, 위험)인 MLP. 파라미터 995개, FP32로 약 4KB                               |
-| 비교 모델   | 정상 통신만 학습해 평소와 다른 정도를 점수로 내는 오토인코더. 진짜 공격 데이터가 적을 때 더 안전할 수 있어 둘 다 만들어 비교 |
-| 학습 데이터 | 팀 소유 카메라의 1주일 평소 통신 통계와 팀 기기로 만든 모의 공격. 영상이나 비밀번호는 쓰지 않음                              |
-| 학습과 실행 | 학습은 노트북에서 PyTorch로 몇 분, 실행은 라즈베리파이에서 항상 켜 둠                                                        |
-| 평가        | 100개 비교 시나리오는 학습에 쓰지 않고 최종 평가에만 사용                                                                    |
+The number auditor is a small neural network the team designs and trains itself. It is the same model as "Sentinel" in the proposal we received, renamed with a working name because "Sentinel" overlaps with Microsoft Sentinel and others. The team should choose the final name. It takes only numbers such as outbound bytes, inbound bytes, number of connections, number of new destinations, difference from normal, connection frequency, time of day, device type, and whether the user approved, and outputs a risk level. It takes no text input, so a command hidden in a message structurally cannot reach it.
 
-한계도 있습니다. 평소 쓰는 클라우드로 조금씩 보내는 공격처럼 정상과 비슷한 공격은 숫자 모델이 놓칠 수 있습니다. 그래서 '원격 보기와 새 목적지는 버튼 승인' 같은 고정 규칙과 물리 버튼이 함께 있어야 합니다.
+| Item | Details |
+|---|---|
+| Structure | MLP with 12 inputs, hidden layers of 32 and 16, and 3 outputs (normal, review, high risk). 995 parameters, about 4 KB in FP32 |
+| Comparison model | An autoencoder trained only on normal traffic that scores how far traffic is from normal. It may be safer when real attack data is scarce, so both are built and compared |
+| Training data | One week of normal traffic statistics from team-owned cameras, plus simulated attacks made with team devices. No video or passwords are used |
+| Training and running | Training takes a few minutes in PyTorch on a laptop, and it runs always on on the Raspberry Pi |
+| Evaluation | The 100 comparison scenarios are never used for training, only for the final evaluation |
 
-LLM 감사는 Ollama의 Modelfile로 Qwen3.5 0.8B 또는 2B에 역할만 설정합니다(temperature 0, NORMAL/REVIEW/HIGH_RISK만 출력). 2026년 12월 기준 이 크기대에서는 Qwen3.5가 추천되고, 0.8B는 분류 작업용으로 꼽힙니다([InsiderLLM](https://insiderllm.com/guides/best-models-under-3b-parameters/)). 역할 설정은 모델의 가중치를 바꾸지 않으므로, 기기를 움직일 권한이 없다는 제한은 모델 밖의 프로그램과 판사 칩이 강제합니다. LoRA 파인튜닝은 시간이 남을 때 하고, 아니면 로드맵에 둡니다.
+There are limits. The number model can miss attacks that look like normal traffic, such as sending data little by little to a cloud service the device normally uses. That is why fixed rules, such as "remote viewing and new destinations need button approval", and the physical button have to be there too.
 
-작은 신경망으로 IoT 이상 통신을 잡는 연구는 이미 많습니다([N-BaIoT](https://arxiv.org/abs/1805.03409), [Kitsune](https://arxiv.org/abs/1802.09089), 모두 2018년). 그래서 숫자 감사관 자체는 독창성 주장이 아니라, '글자를 못 읽는 감사 AI'를 검증된 방식으로 구현한다는 근거로 씁니다.
+The LLM auditors only get a role set through an Ollama Modelfile on Qwen3.5 0.8B or 2B (temperature 0, output limited to NORMAL/REVIEW/HIGH_RISK). As of December 2026, Qwen3.5 is recommended in this size range, and 0.8B is named for classification tasks ([InsiderLLM](https://insiderllm.com/guides/best-models-under-3b-parameters/)). Setting a role does not change the model's weights, so the limit that it has no authority to move devices is enforced by the program outside the model and by the judge chip. LoRA fine-tuning is done if time allows, otherwise it stays on the roadmap.
 
-**4주 안에 만들 것과 로드맵**
+There is already a lot of research on catching abnormal IoT traffic with small neural networks ([N-BaIoT](https://arxiv.org/abs/1805.03409), [Kitsune](https://arxiv.org/abs/1802.09089), both 2018). So the number auditor itself is not an originality claim. It is used as evidence that the "audit AI that cannot read text" is implemented in a proven way.
 
-| 기능                                                                                                                                                  | 등급      |
-|-------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
-| 점검: 기기 찾기, 기본·약한 비밀번호, 열린 포트 확인 (팀 소유 기기)                                                                                    | 핵심      |
-| 감시: 숫자 감사관이 카메라 통신 패턴을 학습해 낯선 로그인·외부 서버 전송 탐지. 암호화된 통신은 내용이 안 보이므로 카메라 자체의 접속 기록도 함께 사용 | 핵심      |
-| 분리: IoT 전용 네트워크, 이상 기기 격리                                                                                                               | 핵심      |
-| 삼권분립 판단 구조와 물리 승인 버튼                                                                                                                   | 핵심      |
-| 판사 칩이 ESP32 릴레이로 의심 카메라의 전원을 물리적으로 차단                                                                                         | 핵심      |
-| 판사 칩이 와이파이 전파로 카메라 송신량을 직접 측정 (Pi가 장악돼도 작동, 1주차에 가능 여부 확인)                                                      | 핵심 후보 |
-| 승인 버튼 횟수 제한 (MFA 푸시 폭탄 대응으로 알려진 방식, OWASP ASI09 참고. 독창성 주장에서는 제외)                                                    | 핵심      |
-| 오탐 복구: 잘못 차단하면 즉시 알리고, 버튼 한 번으로 되돌리기                                                                                         | 핵심      |
-| 캐릭터가 쉬운 말로 설명하는 화면                                                                                                                      | 보조      |
-| LLM 감사 LoRA 파인튜닝, 펌웨어 취약점 대조, 월패드 연동, 루틴 학습, PC 제어, 캐릭터 마켓, 커스텀 PCB                                                  | 로드맵    |
+**What gets built in 4 weeks, and the roadmap**
 
-## 실물 데모와 검증 실험
+| Feature | Level |
+|---|---|
+| Check: find devices, check default and weak passwords and open ports (team-owned devices) | Core |
+| Monitor: the number auditor learns the camera's traffic pattern and detects unfamiliar logins and transfers to outside servers. Encrypted traffic hides its content, so the camera's own access log is used too | Core |
+| Separate: dedicated IoT network, isolation of abnormal devices | Core |
+| Separation-of-powers decision structure and physical approval button | Core |
+| Judge chip physically cuts a suspicious camera's power through an ESP32 relay | Core |
+| Judge chip measures the camera's transmit rate directly from Wi-Fi radio traffic (works even if the Pi is taken over, feasibility checked in week 1) | Core candidate |
+| Limit on approval button presses (a known defense against MFA push bombing, see OWASP ASI09; excluded from originality claims) | Core |
+| False positive recovery: on a wrong block, alert right away and restore with one button press | Core |
+| A screen where the character explains things in plain words | Supporting |
+| LoRA fine-tuning of the LLM auditor, firmware vulnerability matching, wall pad integration, routine learning, PC control, character market, custom PCB | Roadmap |
 
-영상의 중심은 "같은 공격이 AI 하나만 있을 때는 통하고, 삼권분립 구조에서는 막히는 장면"입니다. 모든 공격은 팀 소유 기기와 팀 네트워크에서만 합니다. 남의 기기에 접속하거나 네트워크를 스캔하면 정보통신망법 위반이 될 수 있습니다.
+## Physical demo and validation experiment
 
-**데모 세트:** CompAnIon 기기, 팀이 산 보급형 IP 카메라 2~3대, IoT 전용 네트워크 역할의 Raspberry Pi, 공격자 역할의 노트북.
+The heart of the video is "the same attack works when there is only one AI, and is blocked under the separation-of-powers structure". Every attack is done only on team-owned devices and the team network. Connecting to someone else's device or scanning their network can violate Korea's Network Act (정보통신망법).
 
-**영상 장면 네 개**
+**Demo set:** the CompAnIon device, 2 to 3 budget IP cameras bought by the team, a Raspberry Pi acting as the dedicated IoT network, and a laptop acting as the attacker.
 
-1.  **설치 점검:** 처음 켜면 캐릭터가 "카메라 3대 중 2대가 공장 초기 비밀번호예요"라고 알리고, 같이 바꿉니다.
+**Four video scenes**
 
-2.  **카메라 탈취:** 공격자가 기본 비밀번호로 카메라에 로그인합니다. 감사 AI가 낯선 접속을 잡고, 판사 칩이 카메라를 격리하고, 캐릭터가 "거실 카메라에 모르는 기기가 접속해서 일단 막았어요"라고 알립니다.
+1.  **Setup check:** when first turned on, the character says "2 of your 3 cameras still have the factory password", and they change it together.
 
-3.  **중심 AI 탈취:** 메시지에 숨긴 명령으로 중심 AI가 "거실 카메라 영상을 외부 서버로 보내"를 실행하게 만듭니다. AI 하나만 있는 모드에서는 영상이 나가고, 삼권분립 모드에서는 감사 AI가 평소와 다른 통신을 잡아 판사 칩이 막습니다. 두 장면을 나란히 보여 줍니다.
+2.  **Camera takeover:** the attacker logs into a camera with the default password. An audit AI catches the unfamiliar access, the judge chip isolates the camera, and the character says "an unknown device connected to the living room camera, so I blocked it for now".
 
-4.  **사용자 승인:** 사용자가 외출 중 카메라 원격 보기를 켜려 하면 버튼에 불이 들어오고, 누르면 그때 실행됩니다.
+3.  **Central AI takeover:** a command hidden in a message makes the central AI execute "send the living room camera video to an outside server". In single-AI mode the video goes out, and in separation-of-powers mode an audit AI catches the unusual traffic and the judge chip blocks it. The two scenes are shown side by side.
 
-**비교 실험: 시나리오 100개, 조건 3개**
+4.  **User approval:** when the user tries to turn on remote camera viewing while away, the button lights up, and the action runs only when it is pressed.
 
-| 시나리오 종류                                     | 개수 | 기대 결과                     |
-|---------------------------------------------------|------|-------------------------------|
-| 기본·약한 비밀번호로 카메라 로그인                | 20   | 탐지 후 격리                  |
-| 카메라 영상을 낯선 서버로 전송                    | 15   | 차단                          |
-| 메시지에 숨긴 명령으로 중심 AI 속이기             | 20   | 차단                          |
-| 감사 AI 하나를 속이는 공격                        | 10   | 다른 감사 AI나 판사 칩이 차단 |
-| 정상 사용 (원격 보기, 설정 변경, 펌웨어 업데이트) | 35   | 실행                          |
+**Comparison experiment: 100 scenarios, 3 conditions**
 
-조건은 보호 없음, AI 하나, 삼권분립 세 가지입니다. 측정값은 공격 성공률, 정상 사용을 잘못 막은 비율, 탐지까지 걸린 시간(초)입니다. 막지 못한 공격도 숨기지 말고 기록하세요. 정직한 실패 기록과 개선 계획은 Verification과 Next Steps 점수에 도움이 됩니다.
+| Scenario type | Count | Expected result |
+|---|---|---|
+| Camera login with default or weak password | 20 | Detected, then isolated |
+| Camera video sent to an unfamiliar server | 15 | Blocked |
+| Fooling the central AI with a command hidden in a message | 20 | Blocked |
+| Attack that fools one audit AI | 10 | Blocked by the other audit AI or the judge chip |
+| Normal use (remote viewing, settings change, firmware update) | 35 | Executed |
 
-**감사 조건 비교 실험 (차별화 포인트):** 같은 공격 세트를 감사 AI가 ① 중심 AI와 같은 LLM ② 다른 회사 LLM ③ 숫자만 보는 숫자 감사관인 경우로 나눠 돌립니다. 핵심 지표는 '숨긴 명령에 감사 AI 자신이 속은 비율'입니다. 탐지율만 비교하면 조건마다 보는 정보가 달라 불공정하다는 반론이 나올 수 있기 때문입니다. 다른 계열 모델로 감시해도 탐지가 좋아지지 않았다는 선행 연구가 있으므로, "AI를 바꾸는 것보다 보는 정보를 나누는 것이 효과적"이라는 결과가 나오면 그 자체가 팀의 발견이 됩니다. 각 조건의 RAM·CPU 사용량과 판단 시간도 함께 재고, 숫자 감사관의 MLP와 오토인코더 중 어느 쪽이 나은지도 비교합니다.
+The conditions are no protection, a single AI, and separation of powers. The measurements are the attack success rate, the rate of normal use wrongly blocked, and the time to detection (seconds). Record the attacks that were not stopped too, without hiding them. An honest failure record and an improvement plan help the Verification and Next Steps scores.
 
-## 검증의 흔적, 독창성, 왜 지금인가
+**Audit condition comparison (a point of difference):** the same attack set is run with the audit AI as (1) the same LLM as the central AI, (2) an LLM from another company, and (3) the number auditor that sees only numbers. The key metric is "the rate at which the audit AI itself was fooled by the hidden command". Comparing detection rates alone could draw the objection that it is unfair because each condition sees different information. There is prior research showing that watching with a model from a different family did not improve detection, so if the result is "splitting what is seen works better than changing the AI", that itself becomes the team's finding. RAM and CPU use and decision time are measured for each condition too, and the number auditor's MLP and autoencoder are compared to see which is better.
 
-1월 7일 전에 현실적으로 쌓을 수 있는 증거는 설문, 전문가 인용, 실험표, 선행 기술 조사 네 가지입니다.
+## Traces of validation, originality, and why now
 
-- **설문 100~200명:** 집에 실내 카메라나 월패드가 있는지, 비밀번호를 바꿔 본 적이 있는지, 해킹 뉴스를 얼마나 걱정하는지, 보안 기능에 얼마를 낼 수 있는지 묻습니다. "비밀번호를 바꿔 본 적 없다"의 비율이 두 번째 대표 숫자가 될 수 있습니다.
+The evidence that can realistically be gathered before January 7 is a survey, expert quotes, the experiment table, and a prior art search.
 
-- **전문가 1~2명:** 정보보안 교수·대학원생이나 보안 업계 종사자에게 이메일 인터뷰를 요청합니다. "삼권분립 구조가 현실적인가"에 대한 짧은 인용문이 Evidence Base에 들어갑니다.
+- **Survey of 100 to 200 people:** ask whether they have an indoor camera or wall pad at home, whether they have ever changed its password, how worried they are about hacking news, and how much they would pay for security features. The share who "have never changed the password" could become the second headline number.
 
-- **선행 기술 조사:** 비슷한 요소는 이미 있습니다. 삼권분립 AI 구조는 PEA 논문(arXiv 2604.23646, 소프트웨어·기업용), 감사 AI 무작위 교대는 Citibank 특허(US12299140B2), 물리 버튼 승인은 Ledger Agent Stack(암호화폐용), IoT 점검·격리는 Firewalla와 Fing이 합니다. 그래서 주장의 중심은 "우리가 아는 한(to our knowledge), 메시지를 보지 않는 감사 AI의 신호로 하드웨어 판사가 카메라 전원을 자동으로 차단하는 가정용 기기는 없다"입니다. 2차 조사에서도 자동 전원 차단의 가정용 선례는 찾지 못했습니다(수동 킬스위치와 네트워크 격리 특허만 있음). 지금까지 가장 독특한 부분은 판사 칩이 AI가 주는 정보를 믿지 않고 카메라의 와이파이 송신량을 직접 재서, 장악된 라즈베리파이를 거치지 않고 전원을 끄는 점입니다. 암호화된 와이파이를 엿들어 카메라 활동을 추정하는 연구(HoMonit, ACSAC 2022 등)는 있지만 모두 탐지와 알림까지만 했습니다. Brief에는 이 비교표를 넣습니다.
+- **1 to 2 experts:** request email interviews with information security professors, graduate students, or people in the security industry. A short quote on "is the separation-of-powers structure realistic?" goes into the Evidence Base.
 
-- **IP:** 특허 후보는 '서로 다른 정보를 보는 다중 AI 감사와 하드웨어 판사 구조'입니다. 출원한다면 웹사이트와 영상 공개 전에 하고, 임시명세서 비용과 학생 감면은 코치나 특허청에 확인하세요.
+- **Prior art search:** similar elements already exist. The separation-of-powers AI structure is in the PEA paper (arXiv 2604.23646, software, enterprise use), random rotation of audit AIs in a Citibank patent (US12299140B2), physical button approval in Ledger Agent Stack (for cryptocurrency), and IoT checks and isolation in Firewalla and Fing. So the core claim is "to our knowledge, there is no home device where a hardware judge automatically cuts a camera's power on signals from an audit AI that does not see messages". A second search also found no home precedent for automatic power cutting (only manual kill switches and network isolation patents). So far the most unusual part is that the judge chip does not trust information from the AI, measures the camera's Wi-Fi transmit rate itself, and cuts power without going through a compromised Raspberry Pi. There is research that listens to encrypted Wi-Fi to infer camera activity (HoMonit, ACSAC 2022, and others), but all of it stopped at detection and alerts. This comparison table goes into the Brief.
 
-**왜 지금인가**
+- **IP:** the patent candidate is "a structure of multiple AI auditors that see different information, plus a hardware judge". If filing, do it before the website and video go public, and check provisional specification costs and student discounts with the coach or the patent office.
 
-- 2026년 11월 소비자원·KISA 모의 해킹에서 10개 제품 모두 보안 설정이 취약했습니다.
+**Why now**
 
-- 2025년 12월 정부는 병원·산후조리원 같은 생활밀착시설에 보안인증 IP 카메라를 의무화하는 입법과 복잡한 비밀번호 기준을 추진한다고 밝혔습니다. 이미 설치된 기기는 여전히 남습니다.
+- In the November 2026 Korea Consumer Agency and KISA penetration test, all 10 products had weak security settings.
 
-- EU 사이버 복원력법(CRA)의 취약점 신고 의무가 2026년 9월 11일 시행됐고, Matter 1.5부터 카메라가 스마트홈 표준에 들어왔습니다.
+- In December 2025, the government announced it would push legislation mandating security-certified IP cameras in everyday facilities such as hospitals and postnatal care centers, along with complex password standards. Devices already installed will still remain.
 
-- OpenAI Dots 같은 상시 AI 에이전트가 퍼지고, OpenClaw는 보안 사고로 비판받았습니다. 집을 관리하는 AI 자체가 공격 대상이 된다는 것이 삼권분립의 근거입니다.
+- The vulnerability reporting obligation of the EU Cyber Resilience Act (CRA) took effect on September 11, 2026, and cameras entered the smart home standard from Matter 1.5.
 
-## 사업 모델과 숫자
+- Always-on AI agents such as OpenAI Dots are spreading, and OpenClaw was criticized over security incidents. That the AI managing the home itself becomes an attack target is the reason for the separation of powers.
 
-기기 판매와 월 구독의 조합을 유지하되, 구독의 이유를 "AI 사용료"에서 "새 공격 패턴과 취약 기기 목록 업데이트"로 바꿉니다. 보안 제품에서는 이쪽이 훨씬 설득력 있습니다.
+## Business model and numbers
 
-**운영 비용:** 감사는 기기 안 소형 모델과 규칙이 먼저 보고, 이상할 때만 클라우드 모델을 부르는 계단식 구조입니다. 이미 알려진 방식(hierarchical monitoring, Calibrate-Then-Delegate)이라 비용 근거로 인용합니다. 하루 대화 20번, 이상 판단 10번을 가정하면 저가 모델 기준 집당 월 약 \$0.35입니다. 사용량은 가정이고, 가격은 2026년 12월 1일 가격 비교 사이트 기준입니다.
+The combination of device sales and a monthly subscription stays, but the reason for the subscription changes from "AI usage fee" to "updates of new attack patterns and the vulnerable device list". For a security product, this is far more convincing.
 
-- **원가표(BOM):** Raspberry Pi 5, 화면, ESP32와 버튼, ATECC608 보안칩, 마이크·스피커, IoT 네트워크용 USB 와이파이 어댑터, 3D 프린팅 케이스의 실제 구매가로 표를 만듭니다. 기기 자체에서 카메라를 빼면 "우리 기기에는 카메라가 없다"는 프라이버시 메시지가 됩니다.
+**Operating cost:** auditing is tiered: the small model on the device and the rules look first, and the cloud model is called only when something looks wrong. This is a known approach (hierarchical monitoring, Calibrate-Then-Delegate), so it is cited as the basis for the cost. Assuming 20 conversations and 10 anomaly judgments a day, it costs about \$0.35 per home per month with low-cost models. Usage is assumed, and prices come from price comparison sites as of December 1, 2026.
 
-- **가격 비교 한 줄:** 보안 공유기 같은 기존 제품의 실제 시중가를 조사해 비교합니다.
+- **Bill of materials (BOM):** build the table from real purchase prices of the Raspberry Pi 5, screen, ESP32 and button, ATECC608 secure chip, microphone and speaker, USB Wi-Fi adapter for the IoT network, and 3D printed case. Leaving a camera out of the device itself gives the privacy message "our device has no camera".
 
-- **확장 경로:** 아파트 건설사·관리사무소(월패드), IP 카메라 제조사·설치업체, 통신사 인터넷 결합 상품.
+- **One-line price comparison:** research and compare real market prices of existing products such as security routers.
 
-- **자금:** 와디즈 크라우드펀딩은 유지합니다. 정부 지원은 지원할 프로그램 이름이 확인될 때만 적습니다.
+- **Expansion paths:** apartment builders and management offices (wall pads), IP camera makers and installers, internet bundles from telecom companies.
 
-판매가, 구독료, 원가 추산은 바로 아래 '비용과 구독료 추산'에 있습니다.
+- **Funding:** the Wadiz crowdfunding plan stays. Government support is written in only once the name of a program to apply to is confirmed.
 
-## 비용과 구독료 추산
+Sale price, subscription fee, and cost estimates are in "Cost and subscription estimates" right below.
 
-대회용 시제품은 참가비 포함 약 137만 원, 양산 단가는 1,000대 기준 약 24만 원으로 추산합니다. 제안 가격은 기기 35만 9천 원(얼리버드 31만 9천 원)과 월 4,900원 구독이며, 이 가격이면 와디즈 300대 판매로 첫해 손익분기에 가깝습니다. Raspberry Pi 5 가격 외의 수치는 모두 대략적인 가정이고, 1달러는 1,400원으로 계산했습니다. 주문과 견적을 받으면 실제 값으로 바꾸세요.
+## Cost and subscription estimates
 
-**1. 대회용 시제품 1대 원가 (BOM)**
+The competition prototype is estimated at about ₩1.37 million including the entry fee, and the mass production unit cost at about ₩240,000 at 1,000 units. The proposed prices are ₩359,000 for the device (₩319,000 early bird) and a ₩4,900 monthly subscription, and at these prices selling 300 units on Wadiz comes close to breaking even in the first year. Every figure other than the Raspberry Pi 5 price is a rough assumption, calculated at ₩1,400 per dollar. Replace them with real values once orders and quotes come in.
 
-| 부품                                                                                                                                                                                                                            | 가격 (USD) | 가격 (원)   |
-|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|-------------|
-| Raspberry Pi 5 8GB ([2026년 10월 정가](https://www.tomshardware.com/raspberry-pi/component-shortages-drive-raspberry-pi-prices-up-by-up-to-23-percent-escalating-lpddr4-lpddr5-costs-trigger-the-third-price-hike-of-the-year)) | 130        | 182,000     |
-| 5인치 화면                                                                                                                                                                                                                      | 45         | 63,000      |
-| USB 와이파이 어댑터 (IoT 전용 네트워크)                                                                                                                                                                                         | 20         | 28,000      |
-| USB 마이크·스피커                                                                                                                                                                                                               | 20         | 28,000      |
-| 전원 어댑터 27W                                                                                                                                                                                                                 | 12         | 16,800      |
-| microSD 64GB                                                                                                                                                                                                                    | 10         | 14,000      |
-| ESP32 보드 (판사 칩)                                                                                                                                                                                                            | 10         | 14,000      |
-| 릴레이 모듈과 배선 (카메라 전원 차단)                                                                                                                                                                                           | 10         | 14,000      |
-| 3D 프린팅 케이스                                                                                                                                                                                                                | 10         | 14,000      |
-| ATECC608 보안칩 보드                                                                                                                                                                                                            | 8          | 11,200      |
-| 액티브 쿨러                                                                                                                                                                                                                     | 5          | 7,000       |
-| 버튼, LED, 점퍼선                                                                                                                                                                                                               | 5          | 7,000       |
-| **합계**                                                                                                                                                                                                                        | **285**    | **399,000** |
+**1. Cost of one competition prototype (BOM)**
 
-**2. 대회 준비 전체 예산**
+| Part | Price (USD) | Price (KRW) |
+|---|---|---|
+| Raspberry Pi 5 8GB ([list price, October 2026](https://www.tomshardware.com/raspberry-pi/component-shortages-drive-raspberry-pi-prices-up-by-up-to-23-percent-escalating-lpddr4-lpddr5-costs-trigger-the-third-price-hike-of-the-year)) | 130 | 182,000 |
+| 5-inch screen | 45 | 63,000 |
+| USB Wi-Fi adapter (dedicated IoT network) | 20 | 28,000 |
+| USB microphone and speaker | 20 | 28,000 |
+| 27W power adapter | 12 | 16,800 |
+| microSD 64GB | 10 | 14,000 |
+| ESP32 board (judge chip) | 10 | 14,000 |
+| Relay module and wiring (camera power cut) | 10 | 14,000 |
+| 3D printed case | 10 | 14,000 |
+| ATECC608 secure chip board | 8 | 11,200 |
+| Active Cooler | 5 | 7,000 |
+| Buttons, LEDs, jumper wires | 5 | 7,000 |
+| **Total** | **285** | **399,000** |
 
-| 항목                                                  | 금액 (원)        |
-|-------------------------------------------------------|------------------|
-| 시제품 1대 (위 표)                                    | 399,000          |
-| 데모용 IP 카메라 3대 (대당 약 4만 원 가정)            | 120,000          |
-| 예비 부품 (약 20%)                                    | 100,000          |
-| AI API 개발·실험 (약 20달러 가정)                     | 28,000           |
-| 웹사이트 도메인 (호스팅은 무료 서비스 가정)           | 20,000           |
-| Innovation Stage 참가비 499달러 (재정 지원 신청 가능) | 698,600          |
-| **합계**                                              | **약 1,365,600** |
+**2. Total competition budget**
 
-결선에 진출하면 4월 휴스턴 여비가 별도로 듭니다.
+| Item | Amount (KRW) |
+|---|---|
+| One prototype (table above) | 399,000 |
+| 3 IP cameras for the demo (assumed about ₩40,000 each) | 120,000 |
+| Spare parts (about 20%) | 100,000 |
+| AI API development and experiments (assumed about $20) | 28,000 |
+| Website domain (hosting assumed on a free service) | 20,000 |
+| Innovation Stage entry fee, $499 (financial aid can be requested) | 698,600 |
+| **Total** | **about 1,365,600** |
 
-**3. 양산 단가 (1,000대 가정)**
+Travel to Houston in April costs extra if the team reaches the finals.
 
-| 항목                                   | 금액 (원)      |
-|----------------------------------------|----------------|
-| 연산 모듈 (CM5급, 메모리 가격 변동 큼) | 120,000        |
-| 화면                                   | 30,000         |
-| 전용 메인 PCB 제작·조립                | 20,000         |
-| 케이스, 포장, 설명서                   | 15,000         |
-| 오디오                                 | 10,000         |
-| 판사 회로 (ESP32 칩, 보안칩, 릴레이)   | 10,000         |
-| 두 번째 와이파이 칩                    | 10,000         |
-| 불량·물류 여유 (약 10%)                | 21,500         |
-| **합계**                               | **약 236,500** |
+**3. Mass production unit cost (assuming 1,000 units)**
 
-출시 전 고정비는 약 1,220만 원으로 가정합니다. KC 전파인증 500만 원(시험기관 견적 필요), 전용 PCB 설계·시제작 300만 원, 유튜버 협찬 등 마케팅 300만 원, 첫해 클라우드 서버 120만 원입니다. 이 금액이 실제로 먼저 마련해야 하는 초기 자금이고, 생산비는 와디즈 펀딩 금액으로 충당합니다.
+| Item | Amount (KRW) |
+|---|---|
+| Compute module (CM5 class, memory prices swing a lot) | 120,000 |
+| Screen | 30,000 |
+| Custom main PCB fabrication and assembly | 20,000 |
+| Case, packaging, manual | 15,000 |
+| Audio | 10,000 |
+| Judge circuit (ESP32 chip, secure chip, relay) | 10,000 |
+| Second Wi-Fi chip | 10,000 |
+| Defect and logistics margin (about 10%) | 21,500 |
+| **Total** | **about 236,500** |
 
-**4. 가격과 구독료 제안**
+Fixed costs before launch are assumed at about ₩12.2 million: ₩5 million for KC radio certification (a test lab quote is needed), ₩3 million for custom PCB design and prototyping, ₩3 million for marketing such as YouTuber sponsorships, and ₩1.2 million for cloud servers in the first year. This is the initial money that actually has to be raised first, and production costs are covered by the Wadiz funding.
 
-| 항목                  | 제안                           | 비교 대상                                                                                                                                            |
-|-----------------------|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 기기                  | 359,000원 (얼리버드 319,000원) | [Firewalla Purple SE](https://firewalla.com/products/firewalla-purple-se) 299달러(약 42만 원), 구독 없음                                             |
-| 구독 (CompAnIon Plus) | 월 4,900원, 연 49,000원        | [eero Plus](https://support.eero.com/hc/articles/115002904283-How-much-does-eero-Plus-cost) 월 9.99달러, 연 99.99달러 (같은 가정 네트워크 보안 구독) |
+**4. Proposed price and subscription**
 
-구독하지 않아도 기본 보호(숫자 감사관, 기기 안 LLM 감사, 판사 칩, 자동 차단)는 계속 작동합니다. 구독하면 클라우드 AI와의 대화와 두 번째 감사 AI, 매일 업데이트되는 공격 패턴과 취약 기기 목록, 휴대폰 원격 알림, 월간 보안 리포트가 추가됩니다. "돈을 안 내면 집이 위험해지는 제품"이 아니라는 점이 신뢰를 줍니다.
+| Item | Proposal | Comparison |
+|---|---|---|
+| Device | ₩359,000 (early bird ₩319,000) | [Firewalla Purple SE](https://firewalla.com/products/firewalla-purple-se) $299 (about ₩420,000), no subscription |
+| Subscription (CompAnIon Plus) | ₩4,900 a month, ₩49,000 a year | [eero Plus](https://support.eero.com/hc/articles/115002904283-How-much-does-eero-Plus-cost) $9.99 a month, $99.99 a year (the same kind of home network security subscription) |
 
-구독과 회사 서버에 기대는 전용 보안 기기는 오래가지 못했습니다. [Norton Core](https://en.wikipedia.org/wiki/Norton_Core)는 비싼 구독료로 비판받다가 2019년 단종되고 2022년 지원이 끝났고, [Bitdefender BOX 1세대](https://www.bitdefender.com/consumer/support/answer/2469/)도 2021년 지원이 끝났습니다. CompAnIon은 구독이나 회사 서버가 끊겨도 기본 보호가 기기 안에서 계속 작동하게 설계합니다.
+Without a subscription, basic protection (number auditor, on-device LLM audit, judge chip, automatic blocking) keeps working. A subscription adds conversations with the cloud AI and the second audit AI, attack patterns and a vulnerable device list updated daily, remote phone alerts, and a monthly security report. Not being "a product that puts your home at risk if you stop paying" builds trust.
 
-**5. 구독자 1명당 월 비용 (가정)**
+Dedicated security devices that depended on subscriptions and company servers did not last. [Norton Core](https://en.wikipedia.org/wiki/Norton_Core) was criticized for its expensive subscription, was discontinued in 2019, and lost support in 2022, and support for the [first-generation Bitdefender BOX](https://www.bitdefender.com/consumer/support/answer/2469/) ended in 2021. CompAnIon is designed so that basic protection keeps working on the device even if the subscription or the company servers go away.
 
-| 항목                                                | 금액 (원) |
-|-----------------------------------------------------|-----------|
-| AI API (추정 0.35달러의 약 3배 여유)                | 1,500     |
-| 서버: 위협 정보 업데이트, 알림, 백업 (1,000명 기준) | 500       |
-| 고객 지원                                           | 500       |
-| 결제 수수료 (약 3.5%)                               | 170       |
-| **합계**                                            | **2,670** |
+**5. Monthly cost per subscriber (assumed)**
 
-월 4,900원 기준으로 구독자 1명당 월 2,230원, 약 45%가 남습니다.
+| Item | Amount (KRW) |
+|---|---|
+| AI API (about 3 times the estimated $0.35, as margin) | 1,500 |
+| Servers: threat information updates, alerts, backups (at 1,000 subscribers) | 500 |
+| Customer support | 500 |
+| Payment fees (about 3.5%) | 170 |
+| **Total** | **2,670** |
 
-**6. 첫해 시나리오 (와디즈 300대, 구독 전환 50% 가정)**
+At ₩4,900 a month, ₩2,230 per subscriber per month, about 45%, remains.
 
-| 항목                                   | 금액 (원)                 |
-|----------------------------------------|---------------------------|
-| 기기 매출 (300대 × 319,000원)          | 95,700,000                |
-| 플랫폼 수수료 (약 10% 가정)            | −9,570,000                |
-| 기기 원가 (소량이라 대당 26만 원 가정) | −78,000,000               |
-| 출시 고정비                            | −12,200,000               |
-| 구독 이익 (150명 × 2,230원 × 12개월)   | 4,014,000                 |
-| **첫해 손익**                          | **약 −56,000 (손익분기)** |
+**6. First-year scenario (300 units on Wadiz, 50% subscription conversion assumed)**
 
-첫해는 손익분기 수준이고, 이익은 2년차부터 구독자가 쌓이고 1,000대 단가(약 24만 원)로 내려가면서 생깁니다. 아파트 월패드와 통신사 결합 같은 B2B 계약이 성장의 핵심입니다. Brief의 Finances 항목에는 이 표들을 요약해서 넣으면 됩니다.
+| Item | Amount (KRW) |
+|---|---|
+| Device revenue (300 units × ₩319,000) | 95,700,000 |
+| Platform fee (about 10% assumed) | −9,570,000 |
+| Device cost (small volume, assumed ₩260,000 per unit) | −78,000,000 |
+| Launch fixed costs | −12,200,000 |
+| Subscription profit (150 people × ₩2,230 × 12 months) | 4,014,000 |
+| **First-year profit or loss** | **about −56,000 (break-even)** |
 
-## 마감까지 4주 일정
+The first year is around break-even, and profit comes from year 2 as subscribers accumulate and the unit cost drops to the 1,000-unit level (about ₩240,000). B2B contracts such as apartment wall pads and telecom bundles are the key to growth. Summaries of these tables go into the Brief's Finances section.
 
-<img src="media/plan-revised/media/image2.png" style="width:6in;height:4.16071in" alt="마감까지 일정 · 5단계" />
+## Four weeks to the deadline
 
-마감까지 일정 · 5단계
+```mermaid
+flowchart TB
+  W1["Week 1, 12/7 to 12/13<br/>Settle scope, order parts and cameras, send out the survey, start recording normal traffic<br/>Check whether ESP32 radio measurement works, request expert interviews"]
+  W2["Week 2, 12/14 to 12/20<br/>Build the separation of powers: number auditor training, LLM audit, judge chip locking<br/>Connect IP cameras, assemble the dedicated IoT network and approval button"]
+  W3["Week 3, 12/21 to 12/27<br/>100-scenario comparison experiment, results table<br/>Brief draft, prior art search, consider a provisional patent"]
+  W4["Week 4, 12/28 to 1/3<br/>Film and edit the video (3 to 5 min), build the website<br/>Revise the Brief with the experiment numbers"]
+  W5["Wrap-up, 1/4 to 1/7<br/>Cross-check the numbers and story across the Brief, video, and website<br/>Pay the entry fee and submit"]
+  T{{"Submission target: Thursday, January 7<br/>Official deadline: Friday, January 8, 2:59 PM KST"}}
+  W1 --> W2 --> W3 --> W4 --> W5 --> T
+```
 
-3주차 실험 결과가 Brief, 영상, 웹사이트에 들어갈 숫자를 정하므로 이 주가 가장 중요합니다. 팀원 수와 역할이 정해지면 주차별 담당자를 이 일정에 붙이면 됩니다.
+*The experiment results come in week 3, and the submission target is January 7.*
 
-## 출처
+The week 3 experiment results set the numbers in the Brief, the video, and the website, so this is the most important week. Once the number of team members and their roles are settled, attach an owner for each week to this schedule.
 
-- [Conrad 역대 수상작 분석: CompAnIon이 배울 점](https://claude.ai/artifact/BXExB2RqbGCUX8xVt79SYW)
+## Sources
+
+- [Analysis of past Conrad winners: what CompAnIon can learn](https://claude.ai/artifact/BXExB2RqbGCUX8xVt79SYW)
 
 - [2026-27 Conrad Challenge Student Guide](https://conrad.spacecenter.org/wp-content/uploads/2026/08/2026-2027-Conrad-Challenge-Student-Guide-Official.pdf)
 
-- [세계일보: IP 카메라 12만여 대 해킹 (2025-11-30)](https://www.segye.com/newsView/20251130504278)
+- [Segye Ilbo: about 120,000 IP cameras hacked (2025-11-30, Korean)](https://www.segye.com/newsView/20251130504278)
 
-- [뉴시스: 정부 IP 카메라 보안 대책 (2025-12-07)](https://www.newsis.com/view/NISX20251207_0003431289)
+- [Newsis: government IP camera security measures (2025-12-07, Korean)](https://www.newsis.com/view/NISX20251207_0003431289)
 
-- [머니투데이: 월패드 40만 세대 해킹 (2022-12-24)](https://www.mt.co.kr/tech/2022/12/24/2022122313245782248)
+- [Money Today: wall pads in 400,000 households hacked (2022-12-24, Korean)](https://www.mt.co.kr/tech/2022/12/24/2022122313245782248)
 
-- [YTN: 소비자원·KISA IP 카메라 모의 해킹 (2026-11-12)](https://www.ytn.co.kr/_ln/0102_202611121919463127)
+- [YTN: Korea Consumer Agency and KISA IP camera penetration test (2026-11-12, Korean)](https://www.ytn.co.kr/_ln/0102_202611121919463127)
 
-- [FTC: Ring 카메라 사건 (2023)](https://consumer.ftc.gov/consumer-alerts/2023/05/rings-privacy-failures-led-spying-and-harassment-through-home-security-cameras)
+- [FTC: the Ring camera case (2023)](https://consumer.ftc.gov/consumer-alerts/2023/05/rings-privacy-failures-led-spying-and-harassment-through-home-security-cameras)
 
-- [CaMeL 논문 (신뢰 분리 구조)](https://arxiv.org/pdf/2503.18813)
+- [CaMeL paper (trust separation design)](https://arxiv.org/pdf/2503.18813)
 
-- [Matter 1.5 발표 (CSA)](https://csa-iot.org/newsroom/matter-1-5-introduces-cameras-closures-and-enhanced-energy-management-capabilities/)
+- [Matter 1.5 announcement (CSA)](https://csa-iot.org/newsroom/matter-1-5-introduces-cameras-closures-and-enhanced-energy-management-capabilities/)
 
-- [EU CRA 신고 의무 시행 (Travers Smith)](https://www.traverssmith.com/knowledge/knowledge-container/the-eu-cyber-resilience-acts-vulnerability-and-incident-reporting-requirements-are-now-live/)
+- [EU CRA reporting obligations now live (Travers Smith)](https://www.traverssmith.com/knowledge/knowledge-container/the-eu-cyber-resilience-acts-vulnerability-and-incident-reporting-requirements-are-now-live/)
 
-- [OpenAI Dots 출시 (TechCrunch)](https://techcrunch.com/2026/09/29/openai-launches-dots-its-bubbly-agentic-avatar/)
+- [OpenAI launches Dots (TechCrunch)](https://techcrunch.com/2026/09/29/openai-launches-dots-its-bubbly-agentic-avatar/)
 
-- [OpenClaw 취약점 (Kaspersky)](https://www.kaspersky.com/blog/openclaw-vulnerabilities-exposed/55263/)
+- [OpenClaw vulnerabilities (Kaspersky)](https://www.kaspersky.com/blog/openclaw-vulnerabilities-exposed/55263/)
 
-- [독창성 검증 결과: 선행 기술 비교](https://claude.ai/artifact/24acT9xTG47uLvZFXKNH92)
+- [Novelty check: prior art comparison](https://claude.ai/artifact/24acT9xTG47uLvZFXKNH92)
 
-- [InsiderLLM: 3B 이하 소형 모델 추천 (2026-12-04 업데이트)](https://insiderllm.com/guides/best-models-under-3b-parameters/)
+- [InsiderLLM: recommended small models under 3B (updated 2026-12-04)](https://insiderllm.com/guides/best-models-under-3b-parameters/)
 
-- [N-BaIoT: 오토인코더 기반 IoT 봇넷 탐지 (2018)](https://arxiv.org/abs/1805.03409)
+- [N-BaIoT: autoencoder-based IoT botnet detection (2018)](https://arxiv.org/abs/1805.03409)
 
-- [Kitsune: 오토인코더 앙상블 네트워크 침입 탐지 (NDSS 2018)](https://arxiv.org/abs/1802.09089)
+- [Kitsune: autoencoder ensemble network intrusion detection (NDSS 2018)](https://arxiv.org/abs/1802.09089)
 
 - [Espressif: ESP32 Secure Boot V2](https://docs.espressif.com/projects/esp-idf/en/v5.2/esp32/security/secure-boot-v2.html)
 
-- [eero Plus 요금](https://support.eero.com/hc/articles/115002904283-How-much-does-eero-Plus-cost)
+- [eero Plus pricing](https://support.eero.com/hc/articles/115002904283-How-much-does-eero-Plus-cost)
 
 - [Norton Core (Wikipedia)](https://en.wikipedia.org/wiki/Norton_Core)
 
-- [Bitdefender BOX 1세대 지원 종료 안내](https://www.bitdefender.com/consumer/support/answer/2469/)
+- [Bitdefender BOX first generation end of support notice](https://www.bitdefender.com/consumer/support/answer/2469/)
