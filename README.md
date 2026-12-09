@@ -34,13 +34,14 @@ This repository collects everything built so far: code, 3D models, 3D print file
 It is a snapshot as of 2026-12-09 (KST), and it is **private** because the competition entry has not been submitted yet.
 
 > All code has been checked only inside a container, without hardware. It has not yet been run on a real Raspberry Pi, judge chip (ESP32-S3), camera, or display.
-> What was checked, and how, is recorded in [`build/companion-code-2026-12-08/docs/VERIFICATION.md`](build/companion-code-2026-12-08/docs/VERIFICATION.md).
+> What was checked, and how, is recorded in [`build/companion-code-2026-12-09-en/docs/VERIFICATION.md`](build/companion-code-2026-12-09-en/docs/VERIFICATION.md).
 
 ## Folder map
 
 | Folder | Contents |
 | --- | --- |
-| [`build/companion-code-2026-12-08/`](build/companion-code-2026-12-08/) | **All code.** Pi central brain (hub, executive, audit, screen), judge chip firmware v0.3 (shared C core, Arduino build, locked ESP-IDF build), fake infected IoT device, Raspberry Pi install scripts, experiment tools, verification logs, screen captures |
+| [`build/companion-code-2026-12-09-en/`](build/companion-code-2026-12-09-en/) | **All code (latest).** Pi central brain (hub, executive, audit, screen), judge chip firmware v0.3 (shared C core, Arduino build, locked ESP-IDF build), fake infected IoT device, Raspberry Pi install scripts, experiment tools, verification logs, screen captures. All program output (screen, command line, install scripts, experiment reports) is in English |
+| [`build/companion-code-2026-12-08/`](build/companion-code-2026-12-08/) | The previous edition of the same code, whose program output is in Korean. Kept unchanged so it can be rolled back to |
 | [`build/judge-chip/`](build/judge-chip/) | Old judge chip v0.2 (Arduino code for the week 1 radio measurement test). Kept unchanged because v0.3 started from it |
 | [`build/3d/`](build/3d/) | Blender concept model of the finished product, **original (5-inch LCD)**, 8 explanatory renders, generation scripts |
 | [`build/3d-amoled/`](build/3d-amoled/) | The same model, **5.5-inch AMOLED version** (only the screen changed) |
@@ -69,8 +70,8 @@ The team has not yet decided whether to switch the screen from a 5-inch LCD to a
 
 ## Where to start
 
-- **Run the code**: [`build/companion-code-2026-12-08/README.md`](build/companion-code-2026-12-08/README.md). Tests that run without hardware:
-  `make -C firmware/host all test` and `cd pi && pytest -q`. Raspberry Pi setup is in [`deploy/README.md`](build/companion-code-2026-12-08/deploy/README.md), and the experiment method is in [`docs/EXPERIMENT.md`](build/companion-code-2026-12-08/docs/EXPERIMENT.md).
+- **Run the code**: [`build/companion-code-2026-12-09-en/README.md`](build/companion-code-2026-12-09-en/README.md). Tests that run without hardware:
+  `make -C firmware/host all test` and `cd pi && pytest -q`. Raspberry Pi setup is in [`deploy/README.md`](build/companion-code-2026-12-09-en/deploy/README.md), and the experiment method is in [`docs/EXPERIMENT.md`](build/companion-code-2026-12-09-en/docs/EXPERIMENT.md).
 - **3D printing**: [`build/3d/print/README.md`](build/3d/print/README.md). The STLs are already oriented to print without supports. One full set takes about 36 hours and 600 g of filament (at 0.2 mm layers).
 - **Open the 3D model**: `CompAnIon_prototype.blend` for Blender 5.3, `CompAnIon_prototype_blender5.1.blend` for 5.1 to 5.2. Each folder's README explains how to switch between the normal and blocked states.
 - **Rebuild the website**: [`website/3d-site/README.md`](website/3d-site/README.md).
