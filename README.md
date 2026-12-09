@@ -1,8 +1,34 @@
-# CompAnIon (Conrad Challenge 2026-27)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/companion-lockup-dark.svg">
+    <img src="assets/logo/companion-lockup-light.svg" alt="CompAnIon" width="340">
+  </picture>
+</p>
 
-집 안의 IoT 기기를 한 곳에서 관리하는 메인 브레인입니다. 핵심은 **삼권분립 보안 구조**예요.
+<p align="center">
+  <b>One brain for every device in your home.</b><br>
+  Hack the brain, and your home still holds.
+</p>
+
+<p align="center">
+  <sub>CONRAD CHALLENGE 2026-27 &nbsp;&nbsp;|&nbsp;&nbsp; CYBER-TECHNOLOGY AND SECURITY &nbsp;&nbsp;|&nbsp;&nbsp; INNOVATION STAGE</sub>
+</p>
+
+<p align="center">
+  <img src="assets/readme/hero.jpg" alt="CompAnIon 완성품 컨셉 렌더: 홀로그램 얼굴이 뜨는 AI 코어, 봉인 창과 승인 버튼이 있는 판사 박스, 지키는 카메라" width="760">
+</p>
+
+<br>
+
+CompAnIon 은 집 안의 IoT 기기를 한 곳에서 관리하는 메인 브레인입니다. 핵심은 **삼권분립 보안 구조**예요.
 행정 AI(메인 브레인)가 해킹되거나 속아도, 감사 AI와 잠긴 판사 칩이 따로 있어서 카메라 영상이 밖으로 새지 않게 합니다.
 "브레인이 뚫려도 집은 안 뚫린다."
+
+| 권⁠력 | 장치 | 하는 일 |
+| --- | --- | --- |
+| <img src="assets/logo/power-exec.svg" width="12" alt=""> **행⁠정** | 메인 브레인 AI (Raspberry Pi 5) | 조명과 플러그를 켜고 끔. 카메라는 직접 못 열고 사람에게 물어 달라고만 함 |
+| <img src="assets/logo/power-audit.svg" width="12" alt=""> **감⁠사** | 숫자 감사관 + LLM 감사 2개 | 글자는 안 읽고 통신 숫자만 봄. 위험하면 판사 칩에 끊어 달라고 함 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo/power-judge-dark.svg"><img src="assets/logo/power-judge-light.svg" width="12" alt=""></picture> **사⁠법** | 판사 칩 ESP32-S3 + 승인 버튼 | 전파를 직접 재서 카메라 전원을 끊음. 승인과 복구는 버튼으로만 |
 
 이 리포는 지금까지 만든 결과물(코드, 3D 모델, 3D 프린트 파일, 웹사이트, 리포트, 계획 문서)을 한곳에 모은 것입니다.
 2026-12-09(KST) 기준 스냅샷이고, **대회 제출 전이라 비공개(private)** 로 만들었습니다.
@@ -23,6 +49,7 @@
 | [`design-system/`](design-system/) | 디자인 시스템 화면 그림 (기기 홈 화면, 삼권 상태 화면) |
 | [`website/3d-site/`](website/3d-site/) | 3D 스크롤 웹사이트. `site/` 는 올린 파일 그대로, `src/main.js` 가 원본, `tools/` 는 빌드·확인 도구 |
 | [`reports/`](reports/) | 현황 리포트 PDF (2026-12-08, A4 11쪽)와 원본 HTML·이미지·폰트 |
+| [`assets/`](assets/) | README 로고와 그림. 로고는 `assets/logo/make_logo.py` 로 다시 만들 수 있음 |
 | [`docs/`](docs/) | 계획 문서 스냅샷 6개 (수정 계획, 기술 기준, 제작 계획, 일정 트래커, Brief 초안, 독창성 검증). [`docs/README.md`](docs/README.md) 참고 |
 
 폴더 안의 README 들은 원래 작업 폴더 경로(`/mnt/project-files/build/...`)를 적어 둔 곳이 있는데, 이 리포에서는 맨 앞 `/mnt/project-files/` 만 빼고 같은 자리에 있습니다.
