@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1600, height: 1000, deviceScaleFactor: 1 });
+await p.goto('http://127.0.0.1:8765/index.html', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__cm && window.__cm.ready, { timeout: 120000 });
+await p.addStyleTag({ content: '.beats,.top,.loader{visibility:hidden!important}' });
+await p.evaluate(() => window.scrollTo(0, 0));
+await new Promise((r) => setTimeout(r, 2000));
+await p.screenshot({ path: '/tmp/s3d/poster.png' });
+await b.close();

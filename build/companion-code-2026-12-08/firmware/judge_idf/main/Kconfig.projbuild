@@ -1,0 +1,12 @@
+menu "CompAnIon judge"
+
+    config JUDGE_SIGN_SOFTKEY
+        bool "Sign event records with a key kept in encrypted flash"
+        default n
+        help
+            사건 기록(EVENT 줄)마다 ECDSA P-256 서명(SIG 줄)을 붙입니다.
+            키는 처음 켤 때 칩 안에서 만들어 NVS 에 보관합니다. Flash Encryption 과
+            NVS 암호화를 켠 보드에서만 의미가 있습니다 (안 켜면 키를 읽어 갈 수 있음).
+            ATECC608 보안칩을 쓰는 방식의 대안입니다. 부팅할 때 PUBKEY 줄로 공개키를 알려 줍니다.
+
+endmenu

@@ -1,0 +1,12 @@
+# CompAnIon (라즈베리파이 쪽) 이 쓰는 파이썬 꾸러미.
+#   python3 -m venv venv && venv/bin/pip install -r requirements.txt
+# 파이썬 3.11 이상에서 돕니다 (Raspberry Pi OS Bookworm 은 3.11, Trixie 는 3.13).
+# 괄호 안은 2026-12-08 에 시험한 버전입니다.
+
+numpy>=1.26            # 숫자 감사관 (2.5.3)
+PyYAML>=6.0            # 설정 파일 (6.0.3)
+pyserial>=3.5          # 판사 칩 USB 시리얼 (3.5)
+starlette>=0.40        # 화면 서버 (1.7.0)
+uvicorn>=0.30          # 화면 서버 (0.54.0)
+anthropic>=2.18,<3     # 행정 AI 의 클라우드 모델 (2.18.0). executive.provider 를 scripted 로 두면 쓰이지 않습니다
+cryptography>=42       # 판사 칩 사건 기록의 서명 확인 (50.0.1). 없어도 돌지만 서명을 확인하지 못합니다

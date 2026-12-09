@@ -1,0 +1,15 @@
+# 바이너리 파일 (줄바꿈 변환, diff 안 함)
+*.blend binary
+*.stl binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.xlsx binary
+*.ttf binary
+*.woff2 binary
+
+# 큰 생성 파일: diff 생략, 언어 통계에서 뺌
+*.step -diff linguist-generated
+*.glb.txt -diff linguist-generated
+website/3d-site/site/app.js -diff linguist-generated
+website/3d-site/package-lock.json -diff linguist-generated

@@ -1,0 +1,16 @@
+모의 실행 한 벌: 비교 실험 (시나리오 100개 × 조건 3개)
+Pi 장악 조건: Pi 장악 (감사 꺼짐) (시나리오 15개)
+Pi 장악 조건: Pi 장악 + 채널 옮김 (판사 칩이 따라감) (시나리오 15개)
+Pi 장악 조건: Pi 장악 + 채널 옮김 (판사 칩이 전부 끊음) (시나리오 15개)
+감사 조건 실험 (글을 읽는 감사자는 대역)
+결과: /home/user/work/sim_out/comparison_summary.md
+결과: /home/user/work/sim_out/pi_compromised_summary.md
+결과: /home/user/work/sim_out/pi_compromised_hop_follow_summary.md
+결과: /home/user/work/sim_out/pi_compromised_hop_cut_summary.md
+결과: /home/user/work/sim_out/audit_conditions.md
+SIMULATION - 실험 수치 아님 (보드와 카메라 없이 프로그램 안에서 흉내 낸 결과)
+
+real	0m32.573s
+user	0m27.812s
+sys	0m4.352s
+exit=0

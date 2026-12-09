@@ -1,0 +1,12 @@
+# 캐시와 빌드 산출물
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.DS_Store
+
+# 절대 올리면 안 되는 것: 키, 토큰, 비밀번호
+.env
+*.env
+*.pem
+*.key
