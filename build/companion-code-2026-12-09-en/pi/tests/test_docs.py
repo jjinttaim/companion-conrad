@@ -174,8 +174,8 @@ def headings(path: Path) -> list[str]:
             and not line.startswith("#!")]
 
 
-# 가리키는 모양 셋: 한국어 글의 "EXPERIMENT.md 4.1" 과 "EXPERIMENT.md 의 '제목'", 그리고 프로그램이 화면에 내는
-# 영어 글의 "docs/EXPERIMENT.md section 10" (화면 글은 영어라서 절을 한국어 제목 대신 번호로 가리킵니다).
+# 가리키는 모양 셋: "EXPERIMENT.md 4.1" (한국어 주석), "EXPERIMENT.md 의 '제목'" 또는 "EXPERIMENT.md "제목"",
+# 그리고 설명서와 프로그램이 화면에 내는 영어 글의 "docs/EXPERIMENT.md section 10".
 REF = re.compile(
     r"(?P<dir>(?:docs|deploy|firmware|pi)/)?(?P<name>EXPERIMENT|LOCKING|VERIFICATION|README)\.md`?\)?\s*"
     r"(?:,?\s*section\s+(?P<sec>\d+(?:\.\d+)?)(?!\d)"
@@ -220,8 +220,9 @@ def test_operator_steps_name_headings_that_exist():
     화면에 나오는 안내는 영어라서 절을 번호로 가리킵니다 (docs/EXPERIMENT.md section 10). 번호만 맞춰 보면 안내서의
     절 순서가 바뀌었을 때 엉뚱한 절을 가리켜도 모르므로, 번호마다 그 절에 있어야 할 제목을 여기에 적어 두고 함께 봅니다.
     안내서의 절 번호나 제목을 바꾸면 이 표와 scenarios.py 의 글도 같이 고치세요."""
-    expected = {"5": "감염 흉내 기기가 카메라 자리를 대신하기", "6": "윗단 노트북이 카메라에 닿는 길",
-                "9": "시나리오 사이에 할 일", "10": "감사자 대역"}
+    expected = {"5": "The fake infected device stands in for the camera",
+                "6": "How the laptop on the upper network reaches the camera",
+                "9": "What to do between scenarios", "10": "Auditor stand-ins"}
     refs = [r for r in section_refs() if r[1].name == "EXPERIMENT.md"]
     from_steps = {r[3] for r in refs if r[2] == "num" and r[0] == "pi/companion/experiment/scenarios.py"}
     assert set(expected) <= from_steps, from_steps
@@ -229,7 +230,7 @@ def test_operator_steps_name_headings_that_exist():
     for num, title in expected.items():
         assert any(re.match(r"^#{2,4}\s+" + re.escape(num) + r"\.?\s", h) and title in h for h in hs), (num, title)
     named = [r[3] for r in refs if r[2] == "title"]
-    assert any("감사가 본 숫자 모으기" in n for n in named)
+    assert any("Collecting the numbers the audit saw" in n for n in named)
 
 
 def test_section_reference_forms():
@@ -243,3 +244,25 @@ def test_section_reference_forms():
     assert found("docs/EXPERIMENT.md 4.1 을 보세요") == [("EXPERIMENT", "4.1", None)]
     assert found("docs/EXPERIMENT.md 의 \"감사자 대역\"") == [("EXPERIMENT", None, "감사자 대역")]
     assert found("are described in docs/EXPERIMENT.md.") == []
+    assert found('`firmware/README.md` "Setting thresholds"') == [("README", None, "Setting thresholds")]
+
+
+def heading_slug(heading: str) -> str:
+    """GitHub 이 제목에 붙이는 앵커 이름 (#15-when-time-is-short 같은 것)."""
+    text = re.sub(r"[^\w\- ]", "", heading.lstrip("#").strip().lower())
+    return text.replace(" ", "-")
+
+
+def test_anchor_links_in_docs_point_to_headings():
+    """설명서 안의 [section 15](#15-...) 같은 링크가 같은 문서의 실제 제목을 가리키는지."""
+    links = 0
+    bad = []
+    for path in markdown_files():
+        text = path.read_text(encoding="utf-8")
+        slugs = {heading_slug(h) for h in headings(path)}
+        for anchor in re.findall(r"\]\(#([^)\s]+)\)", FENCE.sub("", text)):
+            links += 1
+            if anchor not in slugs:
+                bad.append(f"{path.relative_to(ROOT)}: #{anchor}")
+    assert links >= 10
+    assert not bad, "\n".join(bad)

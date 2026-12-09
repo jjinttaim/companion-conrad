@@ -1,22 +1,22 @@
-# 검증 기록 파일 (2026-12-09)
+# Verification log files (2026-12-09)
 
-`docs/VERIFICATION.md` 에 적은 결과의 원래 출력입니다. 전부 보드 없이 컨테이너 안에서 나온 것입니다.
-프로그램의 출력을 영어로 바꾼 뒤(2026-12-09) 다시 돌린 기록이고, 다시 돌리지 않은 것은 표에 날짜를 적었습니다.
+These are the raw outputs behind the results in `docs/VERIFICATION.md`. All of them come from inside a container, without boards.
+They were recorded after the program output was switched to English (2026-12-09). Anything that was not rerun has its date in the table.
 
-| 파일 | 무엇 | 돌린 날 |
+| File | What | Run on |
 | --- | --- | --- |
-| `pytest_py313.log`, `pytest_py311.log` | 파이썬 자동 시험 전체 (3.13.18, 3.11.18) | 2026-12-09 |
-| `screen_logic.log` | 화면 논리 시험 (`node --test tests/screen_logic.test.js`) | 2026-12-09 |
-| `host_tests.log` | 판사 칩 규칙과 흉내 기기 계산 부분의 PC 단위 시험 (`make -C firmware/host all test`) | 2026-12-09 |
-| `sync_core.log` | Arduino 스케치 폴더의 복사본이 원본과 같은지 (`firmware/tools/sync_core.py --check`) | 2026-12-09 |
-| `arduino_judge_plain.log`, `arduino_judge_sign.log`, `arduino_fake.log` | Arduino 스케치 문법 검사 (Arduino-ESP32 3.3.13 헤더, `-fsyntax-only`). 판사 칩은 서명 끔과 켬 | 2026-12-08 (스케치가 그 뒤로 바뀌지 않음) |
-| `idf_doc_check.log` | 문서의 `idf.py` 명령을 글자 그대로 실행 (ESP-IDF v5.5.6: 잠그지 않음, 키 없이 잠금, 키 만들고 잠금, 부트로더, release, 서명) | 2026-12-09 |
-| `idf_sizes.txt` | 위 빌드들이 만든 펌웨어의 크기와 잠금 설정 (빌드 기록에서 뽑음) | 2026-12-09 |
-| `container_install.log` | 설치 스크립트와 설치 확인, 실험 보조 스크립트를 버리는 컨테이너에서 돌린 전체 출력 | 2026-12-09 |
-| `sim_all.log` | 모의 실행 한 벌 (`experiment all`). 결과는 `docs/simulation_out/` 이고 실험 수치가 아닙니다 | 2026-12-09 |
+| `pytest_py313.log`, `pytest_py311.log` | All Python automated tests (3.13.18, 3.11.18), after the documentation was translated into English | 2026-12-09 |
+| `screen_logic.log` | Screen logic tests (`node --test tests/screen_logic.test.js`) | 2026-12-09 |
+| `host_tests.log` | PC unit tests for the judge chip rules and the calculation part of the fake device (`make -C firmware/host all test`) | 2026-12-09 |
+| `sync_core.log` | Whether the copies in the Arduino sketch folders match the originals (`firmware/tools/sync_core.py --check`) | 2026-12-09 |
+| `arduino_judge_plain.log`, `arduino_judge_sign.log`, `arduino_fake.log` | Arduino sketch syntax checks (Arduino-ESP32 3.3.13 headers, `-fsyntax-only`). The judge chip with signing off and on | 2026-12-08 (the sketches have not changed since) |
+| `idf_doc_check.log` | The `idf.py` commands from the docs run word for word (ESP-IDF v5.5.6: unlocked, locked without a key, locked after making a key, bootloader, release, signing) | 2026-12-09 |
+| `idf_sizes.txt` | Firmware sizes and lock settings produced by the builds above (taken from the build logs) | 2026-12-09 |
+| `container_install.log` | Full output of the install script, the install check and the experiment helper script run in a throwaway container | 2026-12-09 |
+| `sim_all.log` | One full simulated run (`experiment all`). The results are in `docs/simulation_out/` and are not experiment numbers | 2026-12-09 |
 
-`container_install.log` 의 `ANTHROPIC_API_KEY=placeholder-not-a-key` 는 "설치를 다시 돌려도 비밀 파일을 덮어쓰지 않는지"를
-보려고 넣은 가짜 값입니다. 진짜 키나 토큰은 어느 기록에도 없습니다.
+`ANTHROPIC_API_KEY=placeholder-not-a-key` in `container_install.log` is a fake value put there to check that "rerunning the install does not overwrite the secret files".
+No real key or token appears in any log.
 
-`container_install.log` 에서 `##########` 로 시작하는 줄과 `---` 로 시작하는 줄은 프로그램이 낸 글이 아니라 시험을 돌린 쪽에서 단계마다 붙인 제목입니다.
-그 기록에 남아 있는 한글은 설정 파일(`config.yaml`)의 주석뿐입니다.
+In `container_install.log`, lines starting with `##########` and lines starting with `---` are not program output. They are step titles added by the side running the test.
+The only Hangul left in that log is in the comments of the settings file (`config.yaml`).

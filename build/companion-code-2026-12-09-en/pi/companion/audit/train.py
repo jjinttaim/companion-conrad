@@ -8,7 +8,7 @@
 학습 재료
 - 정상: 정상 수집 기간(audit.learn_baseline: true) 동안 감사 서비스가 쌓은 windows.csv.
 - 공격: 팀이 연습 공격 중에 모은 CSV 가 있으면 --attack 으로 줍니다 (`python -m companion experiment record`
-  로 모읍니다. docs/EXPERIMENT.md 의 "감사가 본 숫자 모으기"). 없으면 정상 통신을 변형해
+  로 모읍니다. docs/EXPERIMENT.md 의 "Collecting the numbers the audit saw"). 없으면 정상 통신을 변형해
   만든 모의 공격을 씁니다 (송신량을 평소의 1.2배에서 100배까지 키우고 처음 보는 목적지를 더하는 식).
   변형한 줄의 정답은 rule.py 의 기준으로 매깁니다. 이 경우 결과에 "모의 공격으로 학습" 이라고 남습니다.
   실험 수치를 낼 때는 어느 쪽으로 학습했는지 함께 적으세요.

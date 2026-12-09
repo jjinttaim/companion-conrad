@@ -1,51 +1,50 @@
-# Home Assistant 붙이기
+# Connecting Home Assistant
 
-CompAnIon 의 행정은 집 안 기기의 등록, 상태 보기, 켜고 끄기를 Home Assistant 에 맡깁니다.
-행정 AI 가 Home Assistant 에서 할 수 있는 일은 **설정에 적어 둔 조명과 플러그를 켜고 끄는 것**뿐입니다.
+CompAnIon's executive leaves registering home devices, showing their state and switching them on and off to Home Assistant.
+The only thing the executive AI can do in Home Assistant is **switch on and off the lights and plugs listed in the config**.
 
-## 1. 설치
+## 1. Install
 
 ```bash
-curl -fsSL https://get.docker.com | sudo sh        # Docker 가 없을 때만
+curl -fsSL https://get.docker.com | sudo sh        # only if Docker is missing
 cd /opt/companion/deploy/homeassistant
 sudo docker compose up -d
 ```
 
-브라우저에서 `http://<Pi 주소>:8123` 을 열어 관리자 계정을 만듭니다.
+Open `http://<Pi address>:8123` in a browser and create the administrator account.
 
-## 2. 기기 등록
+## 2. Registering devices
 
-1. Tapo 전구(L530E)와 플러그(P100)를 Tapo 앱으로 **IoT 전용 와이파이**(Pi 핫스팟)에 붙입니다.
-2. Home Assistant 의 설정 > 기기 및 서비스 > 통합 구성요소 추가 > "TP-Link Smart Home" 으로 등록합니다.
-3. 엔티티 이름을 확인합니다 (예: `light.desk_lamp`, `switch.desk_plug`). 이름이 다르면 `config.yaml` 의
-   `ha_entity` 와 `allow_entities` 를 실제 이름에 맞춥니다.
+1. Join the Tapo bulb (L530E) and plug (P100) to the **IoT-only Wi-Fi** (the Pi's hotspot) with the Tapo app.
+2. In Home Assistant, register them under Settings > Devices & services > Add integration > "TP-Link Smart Home".
+3. Check the entity names (for example `light.desk_lamp`, `switch.desk_plug`). If they differ, change `ha_entity` and
+   `allow_entities` in `config.yaml` to the real names.
 
-카메라는 Home Assistant 에 등록하지 않아도 됩니다. 등록하더라도 `allow_entities` 에는 넣을 수 없습니다
-(넣으면 CompAnIon 이 시작하지 않습니다). 원격 보기는 판사 박스의 버튼 승인으로만 열립니다.
+The cameras do not need to be registered in Home Assistant. Even if they are, they cannot be put in `allow_entities`
+(CompAnIon refuses to start if they are). Remote viewing opens only through button approval on the judge box.
 
-## 3. 행정 전용 사용자와 토큰
+## 3. A user and token only for the executive
 
-1. 설정 > 사람 > 사용자 추가로 **관리자가 아닌** 사용자를 하나 만듭니다 (예: `companion`).
-2. 그 사용자로 로그인해서 프로필 > 보안 > 장기 액세스 토큰을 만듭니다.
-3. 토큰을 `/etc/companion/exec.env` 의 `HA_TOKEN=` 뒤에 붙여 넣습니다.
+1. Under Settings > People > Add person, create one user that is **not an administrator** (for example `companion`).
+2. Log in as that user and create a token under Profile > Security > Long-lived access tokens.
+3. Paste the token after `HA_TOKEN=` in `/etc/companion/exec.env`.
 
-알아 둘 한계: Home Assistant 의 토큰은 "이 엔티티만"처럼 범위를 좁힐 수 없습니다. 그 사용자가 할 수 있는
-일은 전부 할 수 있습니다. 그래서 CompAnIon 쪽에서 한 번 더 막습니다. 행정의 코드가 Home Assistant 에 보내는
-요청은 `allow_entities` 에 적힌 조명과 플러그의 켜기, 끄기, 상태 읽기뿐이고, 그 밖의 요청은 보내기 전에
-거절합니다. 행정 프로세스가 통째로 장악되면 이 울타리도 넘어갈 수 있으니, 카메라처럼 민감한 기기는
-이 토큰의 사용자가 볼 수 없게 두는 것이 안전합니다.
+A limit to know: a Home Assistant token cannot be narrowed to something like "only these entities". It can do everything that
+user can do. So CompAnIon adds its own fence. The only requests the executive's code sends to Home Assistant are switching on,
+switching off and reading the state of the lights and plugs in `allow_entities`. Any other request is refused before it is sent.
+If the executive process is taken over completely, that fence can be climbed too, so it is safer to keep sensitive devices such as
+cameras out of sight of this token's user.
 
-## 4. 확인
+## 4. Check
 
 ```bash
 cd /opt/companion/pi
-export HA_TOKEN=...          # 3번에서 만든 토큰
+export HA_TOKEN=...          # the token made in step 3
 ../venv/bin/python tools/ha_smoke_test.py --url http://127.0.0.1:8123 --light light.desk_lamp --switch switch.desk_plug
 ```
 
-조명과 플러그가 켜졌다 꺼지고, 허용 목록에 없는 엔티티는 요청 전에 거절된다고 나오면 됩니다.
-끝나면 조명과 플러그를 원래 상태로 돌려놓습니다.
+It should switch the light and the plug on and off, and report that an entity not on the allow-list is refused before any request is
+sent. When it finishes, put the light and the plug back as they were.
 
-검증 상태: 이 확인 도구와 행정 코드는 진짜 Home Assistant(2026.12.1, Docker)에 붙여 조명과 스위치를
-켜고 끄는 것까지 확인했습니다. 다만 그때의 조명과 스위치는 Home Assistant 안의 가상 기기였고,
-Tapo 실물로는 아직 해 보지 못했습니다.
+Verification status: this check tool and the executive code were connected to a real Home Assistant (2026.12.1, Docker) and switched a
+light and a switch on and off. Those were virtual devices inside Home Assistant, though; it has not been tried with real Tapo devices.

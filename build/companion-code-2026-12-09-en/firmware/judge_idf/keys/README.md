@@ -1,8 +1,8 @@
-# 서명 키 보관 폴더
+# Signing key folder
 
-이 폴더에 `secure_boot_signing_key.pem`(Secure Boot 서명 키)을 만들어 둡니다.
+Create `secure_boot_signing_key.pem` (the Secure Boot signing key) in this folder.
 
-- 만드는 법은 `docs/LOCKING.md` 2단계에 있습니다.
-- 이 키로 서명한 펌웨어만 잠긴 판사 칩에서 부팅됩니다. 키를 잃으면 그 보드는 다시는 업데이트할 수 없습니다.
-- 키가 새면 누구나 판사 칩에 올릴 펌웨어를 만들 수 있습니다. 깃허브, 메신저, 공유 드라이브에 올리지 마세요.
-- USB 메모리 두 개에 복사해 서로 다른 곳에 보관하는 것을 권합니다.
+- How to create it is in step 2 of `docs/LOCKING.md`.
+- Only firmware signed with this key boots on a locked judge chip. If the key is lost, that board can never be updated again.
+- If the key leaks, anyone can make firmware for the judge chip. Do not put it on GitHub, in a messenger or on a shared drive.
+- Keeping copies on two USB sticks stored in different places is recommended.

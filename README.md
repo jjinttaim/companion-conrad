@@ -40,7 +40,7 @@ It is a snapshot as of 2026-12-09 (KST), and it is **private** because the compe
 
 | Folder | Contents |
 | --- | --- |
-| [`build/companion-code-2026-12-09-en/`](build/companion-code-2026-12-09-en/) | **All code (latest).** Pi central brain (hub, executive, audit, screen), judge chip firmware v0.3 (shared C core, Arduino build, locked ESP-IDF build), fake infected IoT device, Raspberry Pi install scripts, experiment tools, verification logs, screen captures. All program output (screen, command line, install scripts, experiment reports) is in English |
+| [`build/companion-code-2026-12-09-en/`](build/companion-code-2026-12-09-en/) | **All code (latest).** Pi central brain (hub, executive, audit, screen), judge chip firmware v0.3 (shared C core, Arduino build, locked ESP-IDF build), fake infected IoT device, Raspberry Pi install scripts, experiment tools, verification logs, screen captures. All program output (screen, command line, install scripts, experiment reports) and all documents are in English |
 | [`build/companion-code-2026-12-08/`](build/companion-code-2026-12-08/) | The previous edition of the same code, whose program output is in Korean. Kept unchanged so it can be rolled back to |
 | [`build/judge-chip/`](build/judge-chip/) | Old judge chip v0.2 (Arduino code for the week 1 radio measurement test). Kept unchanged because v0.3 started from it |
 | [`build/3d/`](build/3d/) | Blender concept model of the finished product, **original (5-inch LCD)**, 8 explanatory renders, generation scripts |
@@ -55,7 +55,7 @@ It is a snapshot as of 2026-12-09 (KST), and it is **private** because the compe
 
 Some READMEs inside the folders mention the original working path (`/mnt/project-files/build/...`). In this repository the files sit in the same place, minus the leading `/mnt/project-files/`.
 
-The folder READMEs and the planning documents in `docs/` are in English. The code comes in two editions: [`build/companion-code-2026-12-09-en/`](build/companion-code-2026-12-09-en/) prints its output in English, and its documents are being translated to English; [`build/companion-code-2026-12-08/`](build/companion-code-2026-12-08/) is the previous Korean edition, kept as is for rollback. Code comments in the old judge chip v0.2 ([`build/judge-chip/`](build/judge-chip/)) are still in Korean.
+The folder READMEs and the planning documents in `docs/` are in English. The code comes in two editions: [`build/companion-code-2026-12-09-en/`](build/companion-code-2026-12-09-en/) is fully English (program output and all of its documents; only code comments stay in Korean); [`build/companion-code-2026-12-08/`](build/companion-code-2026-12-08/) is the previous Korean edition (Korean output and documents), kept as is for rollback. Code comments in the old judge chip v0.2 ([`build/judge-chip/`](build/judge-chip/)) are still in Korean.
 
 ## Two screens: original LCD and AMOLED version
 
